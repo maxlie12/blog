@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AccentPicker, RatePicker, stopSpeech, useSpeechSupported } from "@/components/listening/labShared";
+import { AccentPicker, RatePicker, stopSpeech, useSpeechSupported, useAccent } from "@/components/listening/labShared";
 import { pickVoices, readAccent, readVoiceName } from "@/lib/englishVoice";
 import { EXPLORE_DEMO, assignExploreVoices, type ExploreLanguage, type ExploreMode, type ExploreLine } from "@/lib/readExplore";
 
 import styles from "./ReadExplore.module.css";
+import { contextualPace, exploreAudioPlan, resolveExploreAudio, type ExploreLocale, type AudioManifest } from "@/lib/readExploreAudio";
+import audioManifest from "@/lib/readExploreAudioManifest.json";
 
 const MODES: { id: ExploreMode; label: string }[] = [
   { id: "reading", label: "Trang sách" }, { id: "story", label: "Câu chuyện" }, { id: "dialogue", label: "Hội thoại" },
@@ -52,37 +54,57 @@ export function ReadExplore() {
   const [model, setModel] = useState(false);
   const playbackId = useRef(0);
   const supported = useSpeechSupported();
+  const accent = useAccent();
+  const locale: ExploreLocale = lang === "zh" ? "zh-CN" : accent;
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const manifest: AudioManifest = audioManifest;
+  const prepared = resolveExploreAudio(exploreAudioPlan(locale, mode), manifest);
   const track = EXPLORE_DEMO.tracks[lang];
   const lines: ExploreLine[] = track[mode];
 
-  useEffect(() => stopSpeech, []);
-  function stop() { playbackId.current += 1; stopSpeech(); setStatus(""); }
-  function play(selection: ExploreLine[] = lines) {
+  useEffect(() => () => { stopSpeech(); audioRef.current?.pause(); }, []);
+  function stop() { playbackId.current += 1; stopSpeech(); audioRef.current?.pause(); audioRef.current = null; setStatus(""); }
+  function play(selection: ExploreLine[] = lines, lineIndex?: number, deviceOnly = false) {
     stop();
+    const current = playbackId.current;
+    const asset = deviceOnly ? undefined : resolveExploreAudio(exploreAudioPlan(locale, mode, lineIndex), manifest);
+    if (asset) {
+      const audio = new Audio(asset.file);
+      audioRef.current = audio;
+      // Neural assets already encode context-specific pace; the learner's speed is relative to normal.
+      audio.playbackRate = rate / 0.9;
+      setStatus("Đang nghe MP3 Azure Neural · " + locale);
+      const failed = () => {
+        if (current === playbackId.current) setStatus("Không tải được MP3. Thử nút Nghe bằng giọng thiết bị.");
+      };
+      audio.onended = () => { if (current === playbackId.current) setStatus("Đã phát xong · Azure Neural"); };
+      audio.onerror = failed;
+      void audio.play().catch(failed);
+      return;
+    }
     if (!supported) { setStatus("Trình duyệt không hỗ trợ đọc văn bản."); return; }
     const synth = window.speechSynthesis;
-    const accent = readAccent();
+    const deviceAccent = readAccent();
     const all = synth.getVoices();
     const normalize = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace(/_/g, "-");
     const voices = lang === "en"
-      ? pickVoices(all, accent, readVoiceName(accent)).filter(v => normalize(v) === accent.toLowerCase())
+      ? pickVoices(all, deviceAccent, readVoiceName(deviceAccent)).filter(v => normalize(v) === deviceAccent.toLowerCase())
       : all.filter(v => /^(zh-cn|zh-hans|cmn)(-|$)/.test(normalize(v)));
     if (!voices.length) {
       setStatus("Chưa có giọng phù hợp. Hãy thêm giọng trong cài đặt thiết bị, tải lại hoặc thử lại khi giọng đã nạp.");
       return;
     }
-    const current = playbackId.current;
     const cast = mode === "dialogue" ? track.characters : [];
     const assignments = assignExploreVoices(cast, voices);
     const distinctCount = new Set([...assignments.values()].map(voice => voice.voiceURI || voice.name)).size;
     const castNote = cast.length ? (distinctCount < cast.length ? "Thiết bị chỉ có một giọng phù hợp; phân biệt nhân vật bằng nhịp và cao độ." : cast.map(person => person.name + ": " + assignments.get(person.name)?.name).join(" · ")) : "";
-    setStatus("Đang nghe… " + castNote);
+    setStatus("Đang nghe giọng thiết bị… " + castNote);
     selection.forEach((line, i) => {
       const utterance = new SpeechSynthesisUtterance(line.text);
       const person = cast.find(character => character.name === line.speaker);
       utterance.voice = (person && assignments.get(person.name)) || voices[0];
       utterance.lang = utterance.voice.lang;
-      utterance.rate = rate * (person && person.age >= 45 ? 0.94 : 1);
+      utterance.rate = rate / 0.9 * contextualPace(locale, mode);
       if (person && distinctCount < cast.length) utterance.pitch = person.gender === "female" ? 1.1 : 0.9;
       utterance.onend = () => { if (current === playbackId.current && i === selection.length - 1) setStatus("Đã phát xong. " + castNote); };
       utterance.onerror = (event) => {
@@ -98,7 +120,7 @@ export function ReadExplore() {
     <div className={"learning-page " + styles.root}>
       <header className="section-page__header">
         <Link href="/learning" className="button button--ghost" style={touch}>← Learning</Link>
-        <p className="eyebrow">READ &amp; EXPLORE · BẢN THỬ NGHIỆM 03</p>
+        <p className="eyebrow">READ &amp; EXPLORE · BẢN THỬ NGHIỆM 04</p>
         <h1>{EXPLORE_DEMO.titleVi}</h1>
         <p>Một chủ đề, hai ngôn ngữ. Đọc một ý tưởng, nghe một câu chuyện rồi tự nói lại.</p>
         <small>{EXPLORE_DEMO.source} Không tính Done, điểm hay streak.</small>
@@ -117,13 +139,15 @@ export function ReadExplore() {
             aria-pressed={mode === item.id} onClick={() => { stop(); setMode(item.id); setHideText(false); }}>{item.label}</button>)}
         </div>
         {lang === "en" && <AccentPicker />}
+        <p className="ll-note">{prepared ? "Đã có MP3 Neural tạo trước; nghe lại không gọi API." : "Chưa có bản MP3 Neural cho phần này; đang dùng giọng thiết bị miễn phí."} {mode === "reading" ? "Nhịp đọc rõ ràng." : mode === "story" ? "Nhịp kể tự nhiên." : "Hai nhân vật, giọng nhất quán."} {lang === "zh" && "Tiếng Trung sơ cấp đọc chậm hơn một chút."}</p>
         <RatePicker rate={rate} onRate={value => { stop(); setRate(value); }} />
         <div className="ll-actions">
-          <button type="button" className="button button--primary" style={touch} onClick={() => play()} disabled={!supported}>Nghe phần này</button>
+          <button type="button" className="button button--primary" style={touch} onClick={() => play()} disabled={!supported && !prepared}>Nghe phần này</button>
+          {prepared && supported && <button type="button" className="button button--ghost" style={touch} onClick={() => play(lines, undefined, true)}>Nghe bằng giọng thiết bị</button>}
           <button type="button" className="button button--ghost" style={touch} onClick={stop}>Dừng</button>
           <button type="button" className="button button--ghost" style={touch} aria-pressed={hideText} onClick={() => setHideText(v => !v)}>{hideText ? "Mở văn bản" : "Che văn bản để nghe"}</button>
         </div>
-        <p className="ll-note" role="status">{status || (supported ? "Giọng tổng hợp của thiết bị, không phải bản thu người thật." : "Thiết bị chưa hỗ trợ giọng đọc; vẫn có thể đọc và tự nói.")}</p>
+        <p className="ll-note" role="status">{status || (prepared ? "Audio tổng hợp Neural, không phải bản thu người thật." : supported ? "Giọng tổng hợp của thiết bị, không phải bản thu người thật." : "Thiết bị chưa hỗ trợ giọng đọc; vẫn có thể đọc và tự nói.")}</p>
         {!hideText && <>
           <div className="ll-actions">
             <button type="button" className="button button--ghost" style={touch} aria-pressed={showVi} onClick={() => setShowVi(v => !v)}>{showVi ? "Ẩn nghĩa" : "Hiện nghĩa tiếng Việt"}</button>
@@ -145,14 +169,14 @@ export function ReadExplore() {
               <p>{EXPLORE_DEMO.reference.note}</p><p style={{textAlign: "center"}}>— 01 —</p>
             </footer>
           </article> : <>
-            {mode === "dialogue" && <div className={styles.cast} aria-label="Nhân vật hội thoại">{track.characters.map(person => <div key={person.name} className={styles.person}><strong>{person.name}</strong><small>{person.role} · {person.gender === "female" ? "Nữ" : "Nam"} · {person.age} tuổi</small></div>)}<p className="ll-note">Giọng tự chọn theo nhân vật và giọng có trên thiết bị; giới và tuổi của nhân vật là hư cấu, chất giọng chỉ ước lượng.</p></div>}
+            {mode === "dialogue" && <div className={styles.cast} aria-label="Nhân vật hội thoại">{track.characters.map(person => <div key={person.name} className={styles.person}><strong>{person.name}</strong><small>{person.role} · {person.gender === "female" ? "Nữ" : "Nam"} · {person.age} tuổi</small></div>)}<p className="ll-note">Giọng chọn theo vai trò và giới tính nhân vật; tuổi là thông tin hư cấu, không phải tuổi của diễn viên đọc. MP3 Neural nếu đã tạo, nếu không dùng giọng thiết bị.</p></div>}
             {mode === "story" && <figure style={{margin: "16px 0"}}><TeaIllustration story/><figcaption className="ll-note">Minh họa gốc: một vị khách ghé quán trà và được đón tiếp.</figcaption></figure>}
             {lines.map((line, i) => <div key={i} style={mode === "dialogue" ? {border: "1px solid #b7a78d", borderRadius: 14, padding: 14, margin: "12px 0", marginLeft: i % 2 ? "8%" : 0, marginRight: i % 2 ? 0 : "8%", overflowWrap: "anywhere"} : {marginBlock: 16}}>
               {line.speaker && <strong>{line.speaker}</strong>}
               <p lang={lang === "zh" ? "zh-Hans" : "en"} className="text-lg leading-relaxed">{line.text}</p>
               {lang === "zh" && showPinyin && <p>{line.pinyin}</p>}
               {showVi && <p className="ll-note">{line.vi}</p>}
-              {mode === "dialogue" && <button type="button" className="button button--ghost" style={touch} disabled={!supported} onClick={() => play([line])}>Nghe câu {i + 1}</button>}
+              {mode === "dialogue" && <button type="button" className="button button--ghost" style={touch} disabled={!supported && !resolveExploreAudio(exploreAudioPlan(locale, "dialogue", i), manifest)} onClick={() => play([line], i)}>Nghe câu {i + 1}</button>}
             </div>)}
             {mode === "dialogue" && <section aria-label="Từ khóa hội thoại" style={{marginTop: 24}}>
               <h3>Keywords &amp; Useful Chunks</h3><p>Mở từng cụm để học nghĩa, cách dùng và ví dụ mới.</p>
