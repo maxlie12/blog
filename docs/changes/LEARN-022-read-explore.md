@@ -35,3 +35,6 @@ npm test, npm run lint, npm run build; 320/390px and real iPhone voice tests; ve
 
 ## V2 — owner approved 2026-11-29
 Within the existing allowed paths, add a paper-style article, original inline SVG tea and story illustrations (not photographs), clearly attributed UNESCO reference (not a copied book page), expanded EN reading >=250 words and ZH >=80 Han characters with Pinyin and Vietnamese, five dialogue keywords each with meaning, usage and new example, per-line device playback. Keep listening controls and existing boundaries. Verify new fixture test, CI and preview; real phone QA remains required before production.
+
+## V3 — character audio and width (owner 2026-11-29)
+Allow src/components/ReadExplore.module.css for route-scoped responsive constraints only. Root max 50rem, paper max 42rem, minmax(0,1fr) grid tracks and wrapping controls to address intrinsic sizing. No global CSS changes. Two named fictional characters with gender, age, role; best-effort voice-name matching within selected locale, stable assignment from full cast even when listening to one line, distinct voices when available and explicit one-voice fallback. Age influences pace only; browser voice metadata cannot certify gender/age. Verify fixture tests plus actual 320/390/1366px overflow and real voices before release. No production promotion.

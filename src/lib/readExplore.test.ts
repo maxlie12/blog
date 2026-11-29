@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { EXPLORE_DEMO, type ExploreMode } from "./readExplore.ts";
+import { EXPLORE_DEMO, assignExploreVoices, type ExploreMode } from "./readExplore.ts";
 
 test("both language tracks contain all three modes, translations and active output", () => {
   const modes: ExploreMode[] = ["reading", "story", "dialogue"];
@@ -28,4 +28,22 @@ test("expanded reading, sourced reference and reusable dialogue keywords", () =>
       assert.ok(track.dialogue.some(line => line.text.toLowerCase().includes(word.term.toLowerCase())));
     }
   }
+});
+
+test("dialogue casts have named speakers and stable distinct voices even for one-line playback", () => {
+  for (const track of Object.values(EXPLORE_DEMO.tracks)) {
+    assert.equal(track.characters.length, 2);
+    for (const line of track.dialogue) assert.ok(track.characters.some(person => person.name === line.speaker));
+  }
+  const cast = EXPLORE_DEMO.tracks.en.characters;
+  const male = { name: "Daniel", voiceURI: "m", lang: "en-GB" };
+  const female = { name: "Kate", voiceURI: "f", lang: "en-GB" };
+  const assignments = assignExploreVoices(cast, [male, female]);
+  assert.equal(assignments.get("Linh"), female);
+  assert.equal(assignments.get("James"), male);
+  const shared = assignExploreVoices(cast, [male]);
+  assert.equal(shared.get("Linh"), shared.get("James"));
+  const unknown = assignExploreVoices(cast, [{ ...male, name: "Unknown A" }, { ...female, name: "Unknown B" }]);
+  assert.notEqual(unknown.get("Linh")?.voiceURI, unknown.get("James")?.voiceURI);
+  assert.equal(assignExploreVoices(cast, []).size, 0);
 });

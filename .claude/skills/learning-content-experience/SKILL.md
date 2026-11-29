@@ -15,3 +15,5 @@ Use with learning-orchestrator and the approved brief. Read docs/changes/LEARN-0
 Do not publish this new format on a schedule until the feature schema and release are approved.
 
 For V2 reading, target 250–450 English words and 80–150 beginner Chinese Han characters when appropriate. Label original text vs adapted material and provide a genuine source title, author/organization and URL. Use original or licensed illustrations with attribution and scene captions. Dialogue keywords must occur in the conversation; supply meaning, usage, a new example and Vietnamese meaning, plus Pinyin for Chinese.
+
+For dialogue, define named characters with fictional age, gender and role; each line references a cast member. Use stable voice assignment for whole dialogue and individual playback. Prefer distinct voices, never claim verified age/gender from device voice names. Test width at 320, 390 and 1366px, including long voice names and source titles.

@@ -2,7 +2,9 @@ export type ExploreLanguage = "en" | "zh";
 export type ExploreMode = "reading" | "story" | "dialogue";
 export type ExploreLine = { text: string; vi: string; pinyin?: string; speaker?: string };
 export type ExploreKeyword = { term: string; meaning: string; explanation: string; example: string; exampleVi: string; pinyin?: string };
-type ExploreTrack = {
+export type ExploreCharacter = { name: string; role: string; gender: "female" | "male"; age: number };
+type ExploreVoice = { name: string; voiceURI: string; lang: string };
+type ExploreTrack = { characters: ExploreCharacter[];
   title: string; level: string; reading: ExploreLine[]; story: ExploreLine[]; dialogue: ExploreLine[];
   phrases: { term: string; explanation: string }[]; prompt: string; model: string;
   search: string; keywords: ExploreKeyword[];
@@ -14,6 +16,7 @@ export const EXPLORE_DEMO = {
   reference: { title: "Traditional tea processing techniques and associated social practices in China", author: "UNESCO · 2022", url: "https://ich.unesco.org/RL/traditional-tea-processing-techniques-and-associated-social-practices-in-china-01884", note: "Tham khảo về vai trò của trà trong việc đón khách và xây dựng quan hệ tại Trung Quốc. Bài đọc là diễn giải và ví dụ tự biên soạn." },
   tracks: {
     en: {
+      characters: [{ name: "Linh", role: "Chủ quán trà", gender: "female", age: 28 }, { name: "James", role: "Khách du lịch", gender: "male", age: 45 }],
       title: "A cup of tea and a warm welcome", level: "B1–B2 (đề xuất)",
       reading: [
         {text:"Offering a guest a cup of tea can be a small gesture of hospitality.",vi:"Mời khách một chén trà có thể là một cử chỉ hiếu khách nhỏ."},
@@ -32,9 +35,9 @@ export const EXPLORE_DEMO = {
       ],
       dialogue: [
         {speaker:"Linh",text:"Would you like some tea?",vi:"Anh có muốn uống chút trà không?"},
-        {speaker:"Guest",text:"Yes, please. Do you have anything light?",vi:"Vâng. Bạn có loại nào vị nhẹ không?"},
+        {speaker:"James",text:"Yes, please. Do you have anything light?",vi:"Vâng. Bạn có loại nào vị nhẹ không?"},
         {speaker:"Linh",text:"Of course. This green tea has a mild taste.",vi:"Tất nhiên. Trà xanh này có vị dịu."},
-        {speaker:"Guest",text:"That sounds lovely. Could you tell me how you prepare it?",vi:"Nghe hay quá. Bạn có thể cho tôi biết cách pha không?"},
+        {speaker:"James",text:"That sounds lovely. Could you tell me how you prepare it?",vi:"Nghe hay quá. Bạn có thể cho tôi biết cách pha không?"},
         {speaker:"Linh",text:"Certainly. Let me show you.",vi:"Được chứ. Để tôi chỉ cho anh."}
       ],
       phrases:[
@@ -48,6 +51,7 @@ export const EXPLORE_DEMO = {
       search:"BBC Learning English offering drinks polite requests tea conversation"
     },
     zh: {
+      characters: [{ name: "小林", role: "Chủ quán trà", gender: "female", age: 28 }, { name: "王先生", role: "Khách du lịch", gender: "male", age: 45 }],
       title:"一杯茶，一个朋友",level:"Sơ cấp (đề xuất)",
       reading:[
         {text:"客人来了，我们可以请他喝茶。",pinyin:"Kèrén lái le, wǒmen kěyǐ qǐng tā hē chá.",vi:"Khách đến, chúng ta có thể mời họ uống trà."},
@@ -66,9 +70,9 @@ export const EXPLORE_DEMO = {
       ],
       dialogue:[
         {speaker:"小林",text:"您想喝点儿茶吗？",pinyin:"Nín xiǎng hē diǎnr chá ma?",vi:"Anh có muốn uống chút trà không?"},
-        {speaker:"客人",text:"好的。有什么茶？",pinyin:"Hǎo de. Yǒu shénme chá?",vi:"Vâng. Có trà gì vậy?"},
+        {speaker:"王先生",text:"好的。有什么茶？",pinyin:"Hǎo de. Yǒu shénme chá?",vi:"Vâng. Có trà gì vậy?"},
         {speaker:"小林",text:"我们有绿茶。您喜欢绿茶吗？",pinyin:"Wǒmen yǒu lǜchá. Nín xǐhuan lǜchá ma?",vi:"Chúng tôi có trà xanh. Anh thích trà xanh không?"},
-        {speaker:"客人",text:"喜欢，谢谢！",pinyin:"Xǐhuan, xièxie!",vi:"Thích, cảm ơn!"},
+        {speaker:"王先生",text:"喜欢，谢谢！",pinyin:"Xǐhuan, xièxie!",vi:"Thích, cảm ơn!"},
         {speaker:"小林",text:"不客气，请坐。",pinyin:"Bú kèqi, qǐng zuò.",vi:"Không có gì, mời ngồi."}
       ],
       phrases:[
@@ -83,3 +87,26 @@ export const EXPLORE_DEMO = {
     }
   } satisfies Record<ExploreLanguage, ExploreTrack>
 };
+
+// Browser voice names provide hints only, not verified gender or age.
+const femaleHint = /female|woman|samantha|ava|zoe|allison|susan|kate|serena|martha|sonia|libby|aria|jenny|xiaoxiao|xiaoyi|huihui|ting.ting|meijia|晓晓|晓伊|慧慧|婷婷/i;
+const maleHint = /\bmale\b|\bman\b|daniel|oliver|arthur|ryan|guy|tom\b|alex\b|evan|nathan|yunxi|yunyang|yunjian|kangkang|云希|云扬|云健|康康/i;
+function genderHint(name: string): "female" | "male" | undefined {
+  if (femaleHint.test(name)) return "female";
+  if (maleHint.test(name)) return "male";
+}
+export function assignExploreVoices<T extends ExploreVoice>(cast: ExploreCharacter[], voices: T[]): Map<string, T> {
+  const distinct = [...new Map(voices.map(voice => [voice.voiceURI || voice.name + voice.lang, voice])).values()];
+  const assigned = new Map<string, T>();
+  const available = [...distinct];
+  for (const person of cast) {
+    const index = available.findIndex(voice => genderHint(voice.name) === person.gender);
+    if (index >= 0) assigned.set(person.name, available.splice(index, 1)[0]);
+  }
+  for (const person of cast) {
+    if (assigned.has(person.name)) continue;
+    const voice = available.shift() ?? distinct[0];
+    if (voice) assigned.set(person.name, voice);
+  }
+  return assigned;
+}

@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AccentPicker, RatePicker, stopSpeech, useSpeechSupported } from "@/components/listening/labShared";
 import { pickVoices, readAccent, readVoiceName } from "@/lib/englishVoice";
-import { EXPLORE_DEMO, type ExploreLanguage, type ExploreMode, type ExploreLine } from "@/lib/readExplore";
+import { EXPLORE_DEMO, assignExploreVoices, type ExploreLanguage, type ExploreMode, type ExploreLine } from "@/lib/readExplore";
+
+import styles from "./ReadExplore.module.css";
 
 const MODES: { id: ExploreMode; label: string }[] = [
   { id: "reading", label: "Trang sách" }, { id: "story", label: "Câu chuyện" }, { id: "dialogue", label: "Hội thoại" },
 ];
 const touch = { minHeight: 44 };
-const paper = { background: "#fcf6e8", color: "#30291f", padding: "clamp(16px, 5vw, 42px)", border: "1px solid #d9c6a6", borderRadius: 8, boxShadow: "0 6px 20px #33281d20", overflowWrap: "anywhere" as const };
+const paper = { background: "#fcf6e8", color: "#30291f", border: "1px solid #d9c6a6", borderRadius: 8, boxShadow: "0 6px 20px #33281d20", overflowWrap: "anywhere" as const };
 
 function TeaIllustration({ story = false }: { story?: boolean }) {
   return <svg viewBox="0 0 640 240" role="img" aria-label={story ? "Minh họa khách và chủ quán trò chuyện bên bàn trà" : "Minh họa ấm trà, chén trà và cành lá"} style={{ width: "100%", height: "auto", display: "block", borderRadius: 8 }}>
@@ -48,12 +50,13 @@ export function ReadExplore() {
   const [rate, setRate] = useState(0.9);
   const [status, setStatus] = useState("");
   const [model, setModel] = useState(false);
+  const playbackId = useRef(0);
   const supported = useSpeechSupported();
   const track = EXPLORE_DEMO.tracks[lang];
   const lines: ExploreLine[] = track[mode];
 
   useEffect(() => stopSpeech, []);
-  function stop() { stopSpeech(); setStatus(""); }
+  function stop() { playbackId.current += 1; stopSpeech(); setStatus(""); }
   function play(selection: ExploreLine[] = lines) {
     stop();
     if (!supported) { setStatus("Trình duyệt không hỗ trợ đọc văn bản."); return; }
@@ -68,16 +71,22 @@ export function ReadExplore() {
       setStatus("Chưa có giọng phù hợp. Hãy thêm giọng trong cài đặt thiết bị, tải lại hoặc thử lại khi giọng đã nạp.");
       return;
     }
-    const speakers = [...new Set(selection.map(line => line.speaker ?? ""))];
-    setStatus("Đang nghe…");
+    const current = playbackId.current;
+    const cast = mode === "dialogue" ? track.characters : [];
+    const assignments = assignExploreVoices(cast, voices);
+    const distinctCount = new Set([...assignments.values()].map(voice => voice.voiceURI || voice.name)).size;
+    const castNote = cast.length ? (distinctCount < cast.length ? "Thiết bị chỉ có một giọng phù hợp; phân biệt nhân vật bằng nhịp và cao độ." : cast.map(person => person.name + ": " + assignments.get(person.name)?.name).join(" · ")) : "";
+    setStatus("Đang nghe… " + castNote);
     selection.forEach((line, i) => {
       const utterance = new SpeechSynthesisUtterance(line.text);
-      utterance.voice = voices[speakers.indexOf(line.speaker ?? "") % voices.length];
+      const person = cast.find(character => character.name === line.speaker);
+      utterance.voice = (person && assignments.get(person.name)) || voices[0];
       utterance.lang = utterance.voice.lang;
-      utterance.rate = rate;
-      utterance.onend = () => { if (i === selection.length - 1) setStatus("Đã phát xong."); };
+      utterance.rate = rate * (person && person.age >= 45 ? 0.94 : 1);
+      if (person && distinctCount < cast.length) utterance.pitch = person.gender === "female" ? 1.1 : 0.9;
+      utterance.onend = () => { if (current === playbackId.current && i === selection.length - 1) setStatus("Đã phát xong. " + castNote); };
       utterance.onerror = (event) => {
-        if (event.error !== "canceled" && event.error !== "interrupted") {
+        if (current === playbackId.current && event.error !== "canceled" && event.error !== "interrupted") {
           synth.cancel();
           setStatus("Không phát được giọng đọc. Có thể tiếp tục bằng văn bản.");
         }
@@ -86,10 +95,10 @@ export function ReadExplore() {
     });
   }
   return (
-    <div className="learning-page">
+    <div className={"learning-page " + styles.root}>
       <header className="section-page__header">
         <Link href="/learning" className="button button--ghost" style={touch}>← Learning</Link>
-        <p className="eyebrow">READ &amp; EXPLORE · BẢN THỬ NGHIỆM 02</p>
+        <p className="eyebrow">READ &amp; EXPLORE · BẢN THỬ NGHIỆM 03</p>
         <h1>{EXPLORE_DEMO.titleVi}</h1>
         <p>Một chủ đề, hai ngôn ngữ. Đọc một ý tưởng, nghe một câu chuyện rồi tự nói lại.</p>
         <small>{EXPLORE_DEMO.source} Không tính Done, điểm hay streak.</small>
@@ -120,7 +129,7 @@ export function ReadExplore() {
             <button type="button" className="button button--ghost" style={touch} aria-pressed={showVi} onClick={() => setShowVi(v => !v)}>{showVi ? "Ẩn nghĩa" : "Hiện nghĩa tiếng Việt"}</button>
             {lang === "zh" && <button type="button" className="button button--ghost" style={touch} aria-pressed={showPinyin} onClick={() => setShowPinyin(v => !v)}>{showPinyin ? "Ẩn Pinyin" : "Hiện Pinyin"}</button>}
           </div>
-          {mode === "reading" ? <article style={paper} aria-label="Trang sách">
+          {mode === "reading" ? <article className={styles.paper} style={paper} aria-label="Trang sách">
             <p style={{fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "#765a3c"}}>Max Learning · Chapter 01</p>
             <h2 lang={lang === "zh" ? "zh-Hans" : "en"} style={{fontFamily: "Georgia, serif", fontSize: "clamp(25px, 5vw, 38px)", lineHeight: 1.2, marginBlock: 16}}>{track.title}</h2>
             <TeaIllustration />
@@ -136,6 +145,7 @@ export function ReadExplore() {
               <p>{EXPLORE_DEMO.reference.note}</p><p style={{textAlign: "center"}}>— 01 —</p>
             </footer>
           </article> : <>
+            {mode === "dialogue" && <div className={styles.cast} aria-label="Nhân vật hội thoại">{track.characters.map(person => <div key={person.name} className={styles.person}><strong>{person.name}</strong><small>{person.role} · {person.gender === "female" ? "Nữ" : "Nam"} · {person.age} tuổi</small></div>)}<p className="ll-note">Giọng tự chọn theo nhân vật và giọng có trên thiết bị; giới và tuổi của nhân vật là hư cấu, chất giọng chỉ ước lượng.</p></div>}
             {mode === "story" && <figure style={{margin: "16px 0"}}><TeaIllustration story/><figcaption className="ll-note">Minh họa gốc: một vị khách ghé quán trà và được đón tiếp.</figcaption></figure>}
             {lines.map((line, i) => <div key={i} style={mode === "dialogue" ? {border: "1px solid #b7a78d", borderRadius: 14, padding: 14, margin: "12px 0", marginLeft: i % 2 ? "8%" : 0, marginRight: i % 2 ? 0 : "8%", overflowWrap: "anywhere"} : {marginBlock: 16}}>
               {line.speaker && <strong>{line.speaker}</strong>}
