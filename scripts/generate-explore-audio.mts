@@ -9,7 +9,7 @@ import { EXPLORE_DEMO } from "../src/lib/readExplore.ts";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const manifestPath = resolve(root, "src/lib/readExploreAudioManifest.json");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as AudioManifest;
-const plans = allExploreAudioPlans();
+const plans = allExploreAudioPlans("azure-neural");
 const generate = process.argv.includes("--generate");
 const keys = process.argv.filter(arg => arg.startsWith("--locale="));
 if (keys.length > 1 || keys.some(arg => !["--locale=en-US", "--locale=en-GB", "--locale=zh-CN"].includes(arg))) throw new Error("Invalid locale");

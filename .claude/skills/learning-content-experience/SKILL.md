@@ -19,3 +19,5 @@ For V2 reading, target 250–450 English words and 80–150 beginner Chinese Han
 For dialogue, define named characters with fictional age, gender and role; each line references a cast member. Use stable voice assignment for whole dialogue and individual playback. Prefer distinct voices, never claim verified age/gender from device voice names. Test width at 320, 390 and 1366px, including long voice names and source titles.
 
 For V4 audio, use the approved contextual standard Neural voice plan. Publish only reviewed, authorized original lesson audio with a matching manifest. Use device voice when no verified asset exists. Never call synthesis from learner page or automate spending. Avoid exaggerated accents, emotion or age stereotypes; choose pace for comprehension and context.
+
+V5: prefer Kokoro pre-rendered audio; EN uses v1.0, Mandarin v1.1-zh. Verify voice IDs and actual spoken quality before release. No claim that generated speech is a real human recording. Preserve explicit device fallback when missing; do not use user answers as TTS input.

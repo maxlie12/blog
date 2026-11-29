@@ -15,13 +15,14 @@ test("three locales, all modes, stable distinct character voices in full and sin
       assert.equal(clip.rate, segment.rate);
     });
     assert.notEqual(exploreAudioPlan(locale, "reading").segments[0].voice, exploreAudioPlan(locale, "story").segments[0].voice);
-    assert.ok(full.segments.every(s => s.voice.startsWith(locale)));
+    assert.equal(full.provider, "kokoro");
+    assert.ok(full.segments.every(s => s.voice.startsWith(({ "en-US": "a", "en-GB": "b", "zh-CN": "z" })[locale])));
   }
   assert.throws(() => exploreAudioPlan("en-US", "dialogue", 99));
 });
 test("manifest must match exact content, voices and safe local path", () => {
   const plan = exploreAudioPlan("en-GB", "dialogue");
-  const asset = { signature: audioSignature(plan), file: "/learning-audio/tea-welcome-v1/" + plan.key + "-1234567890abcdef.mp3", provider: "azure-neural" as const };
+  const asset = { signature: audioSignature(plan), file: "/learning-audio/tea-welcome-v1/" + plan.key + "-1234567890abcdef.mp3", provider: "kokoro" as const };
   const manifest: AudioManifest = { [plan.key]: asset };
   assert.equal(resolveExploreAudio(plan, manifest), asset);
   assert.equal(resolveExploreAudio({ ...plan, segments: [{ ...plan.segments[0], text: "Changed" }] }, manifest), undefined);
@@ -29,7 +30,7 @@ test("manifest must match exact content, voices and safe local path", () => {
   assert.equal(resolveExploreAudio(plan, {}), undefined);
 });
 test("SSML escapes text and includes voice turns and pauses", () => {
-  const plan = exploreAudioPlan("zh-CN", "dialogue");
+  const plan = exploreAudioPlan("zh-CN", "dialogue", undefined, "azure-neural");
   assert.match(azureSsml(plan), /XiaoxiaoNeural/);
   assert.match(azureSsml(plan), /YunxiNeural/);
   assert.match(azureSsml(plan), /<break time="300ms"\/>/);
