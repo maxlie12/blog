@@ -32,3 +32,6 @@ Future import: extract → confirm source text/rights → adapt separately by la
 
 ## Gates
 npm test, npm run lint, npm run build; 320/390px and real iPhone voice tests; verify preview SHA and existing progress unchanged. No production release until gates pass. Connector access is not a build environment; local checkout DNS blocked. Use draft PR and CI as available. No independent QA agent available.
+
+## V2 — owner approved 2026-11-29
+Within the existing allowed paths, add a paper-style article, original inline SVG tea and story illustrations (not photographs), clearly attributed UNESCO reference (not a copied book page), expanded EN reading >=250 words and ZH >=80 Han characters with Pinyin and Vietnamese, five dialogue keywords each with meaning, usage and new example, per-line device playback. Keep listening controls and existing boundaries. Verify new fixture test, CI and preview; real phone QA remains required before production.

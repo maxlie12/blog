@@ -13,3 +13,5 @@ Use with learning-orchestrator and the approved brief. Read docs/changes/LEARN-0
 6. For future tools, evaluate PDF.js, Tesseract.js, pinyin-pro and Kokoro models in isolation; review license and benchmarks before installing. Reuse existing browser transcription, no automatic AI grading or cloud generation until approved.
 
 Do not publish this new format on a schedule until the feature schema and release are approved.
+
+For V2 reading, target 250–450 English words and 80–150 beginner Chinese Han characters when appropriate. Label original text vs adapted material and provide a genuine source title, author/organization and URL. Use original or licensed illustrations with attribution and scene captions. Dialogue keywords must occur in the conversation; supply meaning, usage, a new example and Vietnamese meaning, plus Pinyin for Chinese.

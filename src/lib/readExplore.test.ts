@@ -16,3 +16,16 @@ test("both language tracks contain all three modes, translations and active outp
     assert.ok(track.prompt && track.model && track.phrases.length >= 3);
   }
 });
+
+test("expanded reading, sourced reference and reusable dialogue keywords", () => {
+  assert.ok(EXPLORE_DEMO.reference.url.startsWith("https://ich.unesco.org/"));
+  assert.ok(EXPLORE_DEMO.tracks.en.reading.map(line => line.text).join(" ").split(/\s+/).length >= 250);
+  assert.ok(EXPLORE_DEMO.tracks.zh.reading.map(line => line.text).join("").match(/\p{Script=Han}/gu)!.length >= 80);
+  for (const track of Object.values(EXPLORE_DEMO.tracks)) {
+    assert.ok(track.keywords.length >= 5);
+    for (const word of track.keywords) {
+      assert.ok(word.meaning && word.explanation && word.example && word.exampleVi);
+      assert.ok(track.dialogue.some(line => line.text.toLowerCase().includes(word.term.toLowerCase())));
+    }
+  }
+});

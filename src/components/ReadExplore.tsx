@@ -10,6 +10,34 @@ const MODES: { id: ExploreMode; label: string }[] = [
   { id: "reading", label: "Trang sách" }, { id: "story", label: "Câu chuyện" }, { id: "dialogue", label: "Hội thoại" },
 ];
 const touch = { minHeight: 44 };
+const paper = { background: "#fcf6e8", color: "#30291f", padding: "clamp(16px, 5vw, 42px)", border: "1px solid #d9c6a6", borderRadius: 8, boxShadow: "0 6px 20px #33281d20", overflowWrap: "anywhere" as const };
+
+function TeaIllustration({ story = false }: { story?: boolean }) {
+  return <svg viewBox="0 0 640 240" role="img" aria-label={story ? "Minh họa khách và chủ quán trò chuyện bên bàn trà" : "Minh họa ấm trà, chén trà và cành lá"} style={{ width: "100%", height: "auto", display: "block", borderRadius: 8 }}>
+    <rect width="640" height="240" fill="#e8d9bd"/>
+    <circle cx="495" cy="65" r="42" fill="#f7edcf"/>
+    <path d="M0 120 Q110 24 230 120 T450 125 T640 110 V240 H0Z" fill="#a4b398"/>
+    <path d="M0 170 Q170 110 310 170 T640 150 V240 H0Z" fill="#788d77"/>
+    <rect y="174" width="640" height="66" fill="#ac805e"/>
+    {story ? <>
+      <rect x="78" y="30" width="484" height="146" rx="9" fill="#f4e7cf" opacity=".85"/>
+      <path d="M78 60 H562 M320 30 V155" stroke="#b38c65" strokeWidth="5"/>
+      <circle cx="190" cy="92" r="25" fill="#bb855e"/><path d="M144 175 Q148 119 190 119 Q230 119 240 175" fill="#45695a"/>
+      <circle cx="445" cy="92" r="25" fill="#d4a17d"/><path d="M395 175 Q407 119 445 119 Q486 119 494 175" fill="#985d49"/>
+      <ellipse cx="320" cy="177" rx="144" ry="19" fill="#6c4b37"/>
+      <path d="M283 151 H310 L306 169 H287Z M332 151 H359 L355 169 H336Z" fill="#fff4dc"/>
+    </> : <>
+      <ellipse cx="307" cy="189" rx="167" ry="17" fill="#795840" opacity=".45"/>
+      <path d="M224 131 Q200 75 259 69 H330 Q378 80 369 144 Q353 185 295 181 Q236 181 224 131Z" fill="#416858"/>
+      <path d="M366 94 Q427 85 411 127 Q399 150 366 148" fill="none" stroke="#416858" strokeWidth="13"/>
+      <path d="M229 107 L177 80 Q188 134 229 144" fill="#416858"/>
+      <ellipse cx="294" cy="69" rx="48" ry="9" fill="#2e5146"/><circle cx="294" cy="57" r="8" fill="#2e5146"/>
+      <path d="M430 147 H493 L485 180 H438Z" fill="#f9efd7"/><ellipse cx="461" cy="147" rx="31" ry="7" fill="#92734b"/>
+      <path d="M458 131 Q440 115 459 100 M477 129 Q490 113 478 98" fill="none" stroke="#f9efd7" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M85 180 Q119 105 151 51" fill="none" stroke="#385c46" strokeWidth="4"/><path d="M111 135 Q68 116 75 92 Q113 98 111 135 M130 99 Q157 55 184 75 Q170 105 130 99" fill="#466e51"/>
+    </>}
+  </svg>;
+}
 
 export function ReadExplore() {
   const [lang, setLang] = useState<ExploreLanguage>("en");
@@ -26,7 +54,7 @@ export function ReadExplore() {
 
   useEffect(() => stopSpeech, []);
   function stop() { stopSpeech(); setStatus(""); }
-  function play() {
+  function play(selection: ExploreLine[] = lines) {
     stop();
     if (!supported) { setStatus("Trình duyệt không hỗ trợ đọc văn bản."); return; }
     const synth = window.speechSynthesis;
@@ -40,14 +68,14 @@ export function ReadExplore() {
       setStatus("Chưa có giọng phù hợp. Hãy thêm giọng trong cài đặt thiết bị, tải lại hoặc thử lại khi giọng đã nạp.");
       return;
     }
-    const speakers = [...new Set(lines.map(line => line.speaker ?? ""))];
+    const speakers = [...new Set(selection.map(line => line.speaker ?? ""))];
     setStatus("Đang nghe…");
-    lines.forEach((line, i) => {
+    selection.forEach((line, i) => {
       const utterance = new SpeechSynthesisUtterance(line.text);
       utterance.voice = voices[speakers.indexOf(line.speaker ?? "") % voices.length];
       utterance.lang = utterance.voice.lang;
       utterance.rate = rate;
-      utterance.onend = () => { if (i === lines.length - 1) setStatus("Đã phát xong."); };
+      utterance.onend = () => { if (i === selection.length - 1) setStatus("Đã phát xong."); };
       utterance.onerror = (event) => {
         if (event.error !== "canceled" && event.error !== "interrupted") {
           synth.cancel();
@@ -61,7 +89,7 @@ export function ReadExplore() {
     <div className="learning-page">
       <header className="section-page__header">
         <Link href="/learning" className="button button--ghost" style={touch}>← Learning</Link>
-        <p className="eyebrow">READ &amp; EXPLORE · BẢN THỬ NGHIỆM 01</p>
+        <p className="eyebrow">READ &amp; EXPLORE · BẢN THỬ NGHIỆM 02</p>
         <h1>{EXPLORE_DEMO.titleVi}</h1>
         <p>Một chủ đề, hai ngôn ngữ. Đọc một ý tưởng, nghe một câu chuyện rồi tự nói lại.</p>
         <small>{EXPLORE_DEMO.source} Không tính Done, điểm hay streak.</small>
@@ -82,7 +110,7 @@ export function ReadExplore() {
         {lang === "en" && <AccentPicker />}
         <RatePicker rate={rate} onRate={value => { stop(); setRate(value); }} />
         <div className="ll-actions">
-          <button type="button" className="button button--primary" style={touch} onClick={play} disabled={!supported}>Nghe phần này</button>
+          <button type="button" className="button button--primary" style={touch} onClick={() => play()} disabled={!supported}>Nghe phần này</button>
           <button type="button" className="button button--ghost" style={touch} onClick={stop}>Dừng</button>
           <button type="button" className="button button--ghost" style={touch} aria-pressed={hideText} onClick={() => setHideText(v => !v)}>{hideText ? "Mở văn bản" : "Che văn bản để nghe"}</button>
         </div>
@@ -92,12 +120,38 @@ export function ReadExplore() {
             <button type="button" className="button button--ghost" style={touch} aria-pressed={showVi} onClick={() => setShowVi(v => !v)}>{showVi ? "Ẩn nghĩa" : "Hiện nghĩa tiếng Việt"}</button>
             {lang === "zh" && <button type="button" className="button button--ghost" style={touch} aria-pressed={showPinyin} onClick={() => setShowPinyin(v => !v)}>{showPinyin ? "Ẩn Pinyin" : "Hiện Pinyin"}</button>}
           </div>
-          {lines.map((line, i) => <div key={i} className="my-4">
-            {line.speaker && <strong>{line.speaker}</strong>}
-            <p lang={lang === "zh" ? "zh-Hans" : "en"} className="text-lg leading-relaxed">{line.text}</p>
-            {lang === "zh" && showPinyin && <p>{line.pinyin}</p>}
-            {showVi && <p className="ll-note">{line.vi}</p>}
-          </div>)}
+          {mode === "reading" ? <article style={paper} aria-label="Trang sách">
+            <p style={{fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "#765a3c"}}>Max Learning · Chapter 01</p>
+            <h2 lang={lang === "zh" ? "zh-Hans" : "en"} style={{fontFamily: "Georgia, serif", fontSize: "clamp(25px, 5vw, 38px)", lineHeight: 1.2, marginBlock: 16}}>{track.title}</h2>
+            <TeaIllustration />
+            <p style={{fontSize: 12, marginBlock: 12, color: "#765a3c"}}>Minh họa gốc · Max Learning</p>
+            {lines.map((line, i) => <div key={i} style={{marginBlock: 20}}>
+              <p lang={lang === "zh" ? "zh-Hans" : "en"} style={{fontFamily: lang === "en" ? "Georgia, serif" : "serif", fontSize: 19, lineHeight: 1.85, textIndent: lang === "en" ? "1em" : "0"}}>{line.text}</p>
+              {lang === "zh" && showPinyin && <p style={{color: "#765a3c", lineHeight: 1.7}}>{line.pinyin}</p>}
+              {showVi && <p style={{fontSize: 15, color: "#5f5140", lineHeight: 1.7}}>{line.vi}</p>}
+            </div>)}
+            <footer style={{borderTop: "1px solid #d9c6a6", paddingTop: 16, fontSize: 14, lineHeight: 1.6}}>
+              <strong>Nguồn &amp; tham khảo</strong><p>{EXPLORE_DEMO.source}</p>
+              <p>{EXPLORE_DEMO.reference.author} · <a style={{color: "#365d4c", textDecoration: "underline"}} href={EXPLORE_DEMO.reference.url} target="_blank" rel="noopener noreferrer">{EXPLORE_DEMO.reference.title} ↗</a></p>
+              <p>{EXPLORE_DEMO.reference.note}</p><p style={{textAlign: "center"}}>— 01 —</p>
+            </footer>
+          </article> : <>
+            {mode === "story" && <figure style={{margin: "16px 0"}}><TeaIllustration story/><figcaption className="ll-note">Minh họa gốc: một vị khách ghé quán trà và được đón tiếp.</figcaption></figure>}
+            {lines.map((line, i) => <div key={i} style={mode === "dialogue" ? {border: "1px solid #b7a78d", borderRadius: 14, padding: 14, margin: "12px 0", marginLeft: i % 2 ? "8%" : 0, marginRight: i % 2 ? 0 : "8%", overflowWrap: "anywhere"} : {marginBlock: 16}}>
+              {line.speaker && <strong>{line.speaker}</strong>}
+              <p lang={lang === "zh" ? "zh-Hans" : "en"} className="text-lg leading-relaxed">{line.text}</p>
+              {lang === "zh" && showPinyin && <p>{line.pinyin}</p>}
+              {showVi && <p className="ll-note">{line.vi}</p>}
+              {mode === "dialogue" && <button type="button" className="button button--ghost" style={touch} disabled={!supported} onClick={() => play([line])}>Nghe câu {i + 1}</button>}
+            </div>)}
+            {mode === "dialogue" && <section aria-label="Từ khóa hội thoại" style={{marginTop: 24}}>
+              <h3>Keywords &amp; Useful Chunks</h3><p>Mở từng cụm để học nghĩa, cách dùng và ví dụ mới.</p>
+              {track.keywords.map(item => <details key={item.term} style={{borderBottom: "1px solid #b7a78d", paddingBlock: 8}}>
+                <summary style={{...touch, paddingBlock: 10, cursor: "pointer"}}><strong>{item.term}</strong> {"pinyin" in item && <span> · {item.pinyin}</span>} — {item.meaning}</summary>
+                <p>{item.explanation}</p><p lang={lang === "zh" ? "zh-Hans" : "en"}>{item.example}</p><p className="ll-note">{item.exampleVi}</p>
+              </details>)}
+            </section>}
+          </>}
         </>}
       </section>
       <section className="ll-guide">
