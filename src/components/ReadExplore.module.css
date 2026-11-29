@@ -35,3 +35,9 @@
   .root .paper { padding: .85rem; }
   .cast { grid-template-columns: minmax(0, 1fr); }
 }
+
+.voicePanel { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; min-width: 0; padding: .85rem; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-raised); }
+.voiceList { display: grid; gap: .5rem; min-width: 0; }
+.voiceRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem; min-width: 0; }
+.voiceRow > div { min-width: 0; display: grid; gap: .15rem; }
+.voiceRow small { color: var(--text-muted); overflow-wrap: anywhere; }

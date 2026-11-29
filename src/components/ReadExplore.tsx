@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AccentPicker, RatePicker, stopSpeech, useSpeechSupported, useAccent } from "@/components/listening/labShared";
-import { pickVoices, readAccent, readVoiceName, voiceQuality } from "@/lib/englishVoice";
+import { RatePicker, stopSpeech, useSpeechSupported, useAccent } from "@/components/listening/labShared";
+import { ACCENTS, saveAccent, pickVoices, readAccent, readVoiceName, voiceQuality } from "@/lib/englishVoice";
 import { EXPLORE_DEMO, assignExploreVoices, type ExploreLanguage, type ExploreMode, type ExploreLine } from "@/lib/readExplore";
 
 import styles from "./ReadExplore.module.css";
-import { contextualPace, exploreAudioPlan, resolveExploreAudio, type ExploreLocale, type AudioManifest } from "@/lib/readExploreAudio";
+import { contextualPace, exploreAudioPlan, resolveExploreAudio, type ExploreLocale } from "@/lib/readExploreAudio";
 import audioManifest from "@/lib/readExploreAudioManifest.json";
+import { parseExploreAudioManifest, exploreVoiceName } from "@/lib/readExploreAudioCatalog";
+const manifest = parseExploreAudioManifest(audioManifest);
 
 const MODES: { id: ExploreMode; label: string }[] = [
   { id: "reading", label: "Trang sách" }, { id: "story", label: "Câu chuyện" }, { id: "dialogue", label: "Hội thoại" },
@@ -57,8 +59,8 @@ export function ReadExplore() {
   const accent = useAccent();
   const locale: ExploreLocale = lang === "zh" ? "zh-CN" : accent;
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const manifest: AudioManifest = audioManifest;
-  const prepared = resolveExploreAudio(exploreAudioPlan(locale, mode), manifest);
+  const plan = exploreAudioPlan(locale, mode);
+  const prepared = resolveExploreAudio(plan, manifest);
   const track = EXPLORE_DEMO.tracks[lang];
   const lines: ExploreLine[] = track[mode];
 
@@ -73,7 +75,7 @@ export function ReadExplore() {
       audioRef.current = audio;
       // Neural assets already encode context-specific pace; the learner's speed is relative to normal.
       audio.playbackRate = rate / 0.9;
-      setStatus("Đang nghe MP3 Kokoro · " + locale);
+      setStatus("Đang nghe MP3 Kokoro · " + locale + " · " + [...new Set(exploreAudioPlan(locale, mode, lineIndex).segments.map(segment => exploreVoiceName(segment.voice)))].join(" / "));
       const failed = () => {
         if (current === playbackId.current) setStatus("Không tải được MP3. Thử nút Nghe bằng giọng thiết bị.");
       };
@@ -121,7 +123,7 @@ export function ReadExplore() {
     <div className={"learning-page " + styles.root}>
       <header className="section-page__header">
         <Link href="/learning" className="button button--ghost" style={touch}>← Learning</Link>
-        <p className="eyebrow">READ &amp; EXPLORE · BẢN THỬ NGHIỆM 05</p>
+        <p className="eyebrow">READ &amp; EXPLORE · BẢN THỬ NGHIỆM 06</p>
         <h1>{EXPLORE_DEMO.titleVi}</h1>
         <p>Một chủ đề, hai ngôn ngữ. Đọc một ý tưởng, nghe một câu chuyện rồi tự nói lại.</p>
         <small>{EXPLORE_DEMO.source} Không tính Done, điểm hay streak.</small>
@@ -139,11 +141,33 @@ export function ReadExplore() {
             className={mode === item.id ? "button button--primary" : "button button--ghost"}
             aria-pressed={mode === item.id} onClick={() => { stop(); setMode(item.id); setHideText(false); }}>{item.label}</button>)}
         </div>
-        {lang === "en" && <AccentPicker />}
+        <section className={styles.voicePanel} aria-label="Giọng đọc và nguồn audio">
+          {lang === "en" && <div className="ll-rate" role="group" aria-label="Giọng vùng miền tiếng Anh">
+            <span>Accent</span>
+            {ACCENTS.map(item => <button key={item.id} type="button" className="ll-chip" aria-pressed={accent === item.id} onClick={() => { stop(); saveAccent(item.id); }}>{item.label}</button>)}
+          </div>}
+          <div className="ll-voice"><strong>{prepared ? "Kokoro · AI voice" : "Giọng thiết bị · dự phòng"}</strong><span className="ll-note">{locale}</span></div>
+          {prepared && (mode === "dialogue" ? <div className={styles.voiceList}>
+            {track.characters.map(person => {
+              const index = lines.findIndex(line => line.speaker === person.name);
+              const segment = plan.segments[index];
+              if (!segment) return null;
+              const clip = resolveExploreAudio(exploreAudioPlan(locale, "dialogue", index), manifest);
+              return <div key={person.name} className={styles.voiceRow}>
+                <div><strong>{person.name} · {exploreVoiceName(segment.voice)}</strong><small>{segment.voice} · {person.gender === "female" ? "Nữ" : "Nam"}</small></div>
+                <button type="button" className="ll-chip" disabled={!clip} onClick={() => play([lines[index]], index)}>Nghe thử Kokoro</button>
+              </div>;
+            })}
+          </div> : <div className={styles.voiceRow}>
+            <div><strong>{exploreVoiceName(plan.segments[0].voice)}</strong><small>{plan.segments[0].voice} · {mode === "reading" ? "Đọc sách" : "Kể chuyện"}</small></div>
+            <button type="button" className="ll-chip" onClick={() => play()}>Nghe Kokoro</button>
+          </div>)}
+          <p className="ll-note">Giọng được chọn theo nội dung và nhân vật. Các MP3 đã tạo có voice cố định; đổi Anh–Anh / Anh–Mỹ sẽ chuyển đúng bộ MP3, không đổi giọng hệ điều hành.</p>
+        </section>
         <p className="ll-note">{prepared ? "Kokoro · MP3 tạo trước; nghe lại không gọi API." : "Chưa tạo được MP3 Kokoro cho phần này; dùng giọng thiết bị (không phải Kokoro)."} {mode === "reading" ? "Nhịp đọc rõ ràng." : mode === "story" ? "Nhịp kể tự nhiên." : "Hai nhân vật, giọng nhất quán."} {lang === "zh" && "Tiếng Trung sơ cấp đọc chậm hơn một chút."}</p>
         <RatePicker rate={rate} onRate={value => { stop(); setRate(value); }} />
         <div className="ll-actions">
-          <button type="button" className="button button--primary" style={touch} onClick={() => play()} disabled={!supported && !prepared}>Nghe phần này</button>
+          <button type="button" className="button button--primary" style={touch} onClick={() => play()} disabled={!supported && !prepared}>{prepared ? "Nghe Kokoro · cả bài" : "Nghe giọng thiết bị"}</button>
           {prepared && supported && <button type="button" className="button button--ghost" style={touch} onClick={() => play(lines, undefined, true)}>Nghe bằng giọng thiết bị</button>}
           <button type="button" className="button button--ghost" style={touch} onClick={stop}>Dừng</button>
           <button type="button" className="button button--ghost" style={touch} aria-pressed={hideText} onClick={() => setHideText(v => !v)}>{hideText ? "Mở văn bản" : "Che văn bản để nghe"}</button>
@@ -177,7 +201,7 @@ export function ReadExplore() {
               <p lang={lang === "zh" ? "zh-Hans" : "en"} className="text-lg leading-relaxed">{line.text}</p>
               {lang === "zh" && showPinyin && <p>{line.pinyin}</p>}
               {showVi && <p className="ll-note">{line.vi}</p>}
-              {mode === "dialogue" && <button type="button" className="button button--ghost" style={touch} disabled={!supported && !resolveExploreAudio(exploreAudioPlan(locale, "dialogue", i), manifest)} onClick={() => play([line], i)}>Nghe câu {i + 1}</button>}
+              {mode === "dialogue" && <button type="button" className="button button--ghost" style={touch} disabled={!supported && !resolveExploreAudio(exploreAudioPlan(locale, "dialogue", i), manifest)} onClick={() => play([line], i)}>{resolveExploreAudio(exploreAudioPlan(locale, "dialogue", i), manifest) ? "Kokoro · câu " : "Giọng thiết bị · câu "}{i + 1}</button>}
             </div>)}
             {mode === "dialogue" && <section aria-label="Từ khóa hội thoại" style={{marginTop: 24}}>
               <h3>Keywords &amp; Useful Chunks</h3><p>Mở từng cụm để học nghĩa, cách dùng và ví dụ mới.</p>
