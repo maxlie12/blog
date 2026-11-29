@@ -5,10 +5,8 @@ export type ExploreLesson = {
   id: string; day: number; difficulty: number; topic: ExploreTopic; titleVi: string; setting: string; bridge: string; icon: string;
   source: string; reference: typeof EXPLORE_DEMO.reference; tracks: Record<"en" | "zh", ExploreTrack>;
 };
-type EnglishRow = [string, string];
-type ChineseRow = [string, string, string];
-const en = ([text, vi]: EnglishRow): ExploreLine => ({text, vi});
-const zh = ([text,pinyin,vi]: ChineseRow): ExploreLine => ({text,pinyin,vi});
+const en = ([text, vi]: string[]): ExploreLine => ({text, vi});
+const zh = ([text,pinyin,vi]: string[]): ExploreLine => ({text,pinyin,vi});
 const person = (name:string,role:string,gender:ExploreCharacter["gender"],age:number):ExploreCharacter => ({name,role,gender,age});
 type Keyword = [string,string,string,string,string,string?];
 const keywords = (rows:Keyword[]) => rows.map(([term,meaning,explanation,example,exampleVi,pinyin])=>({term,meaning,explanation,example,exampleVi,pinyin}));
