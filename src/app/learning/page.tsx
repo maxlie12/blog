@@ -32,7 +32,7 @@ export default async function LearningPage() {
         <p className="eyebrow">TIẾNG ANH + TIẾNG TRUNG · DEMO</p>
         <h2 id="read-explore-entry">Read &amp; Explore</h2>
         <p>Một trang kiến thức, một câu chuyện đời thường và hội thoại cùng chủ đề, theo hai trình độ riêng.</p>
-        <Link className="button button--ghost" href="/learning/explore" style={{ minHeight: 44 }}>Khám phá bài mẫu →</Link>
+        <Link className="button button--ghost" href="/learning/explore" style={{ minHeight: 44 }}>Mở thư viện bài đọc →</Link>
       </section>
       <StartLearning lessons={lessons.filter((lesson) => lesson.language === "zh")} />
       <LocalProgressSummary />

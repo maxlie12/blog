@@ -10,6 +10,7 @@ import styles from "./ReadExplore.module.css";
 import { contextualPace, exploreAudioPlan, resolveExploreAudio, type ExploreLocale } from "@/lib/readExploreAudio";
 import audioManifest from "@/lib/readExploreAudioManifest.json";
 import { parseExploreAudioManifest, exploreVoiceName } from "@/lib/readExploreAudioCatalog";
+import { EXPLORE_LIBRARY, TOPICS, dailyExploreLesson, type ExploreLesson } from "@/lib/exploreLibrary";
 const manifest = parseExploreAudioManifest(audioManifest);
 
 const MODES: { id: ExploreMode; label: string }[] = [
@@ -46,6 +47,35 @@ function TeaIllustration({ story = false }: { story?: boolean }) {
 }
 
 export function ReadExplore() {
+  const [selected,setSelected]=useState<ExploreLesson|null>(null);
+  const [topic,setTopic]=useState<(typeof TOPICS)[number]>("Tất cả");
+  const [difficulty,setDifficulty]=useState("all");
+  const [view,setView]=useState<"list"|"gallery">("list");
+  const [date,setDate]=useState("2026-11-29");
+  useEffect(()=>{
+    const update=()=>setDate(new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Ho_Chi_Minh",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()));
+    const timer=window.setTimeout(update,0);
+    const interval=window.setInterval(update,60000);
+    return ()=>{window.clearTimeout(timer);window.clearInterval(interval);};
+  },[]);
+  const today=dailyExploreLesson(date);
+  const filtered=EXPLORE_LIBRARY.filter(item=>(topic==="Tất cả"||item.topic===topic)&&(difficulty==="all"||String(item.difficulty)===difficulty));
+  function open(item:ExploreLesson|null){setSelected(item);window.scrollTo(0,0);}
+  if(selected)return <ExploreReader key={selected.id} lesson={selected} onBack={()=>open(null)} onNext={()=>open(EXPLORE_LIBRARY.find(item=>item.day===selected.day+1)??null)}/>;
+  return <div className={"learning-page "+styles.library}>
+    <header className="section-page__header"><Link href="/learning" className="button button--ghost">← Learning</Link><p className="eyebrow">READ &amp; EXPLORE · THƯ VIỆN</p><h1>Mỗi ngày một trang sách</h1><p>Chuỗi 01 · Cách con người sống cùng nhau. Một chủ đề mỗi ngày, hai ngôn ngữ; học thêm tùy sức.</p></header>
+    <section className={styles.today}><p className="eyebrow">GỢI Ý HÔM NAY · NGÀY {today.day}</p><h2>{today.icon} {today.titleVi}</h2><p>{today.setting}</p><p>{today.bridge}</p><button className="button button--primary" type="button" onClick={()=>open(today)}>Mở bài hôm nay</button><small>Chuỗi thử nghiệm 6 ngày; hết chuỗi giữ bài cuối để ôn. Chưa tự xuất bản bài mới mỗi ngày.</small></section>
+    <section className={styles.librarySection} aria-label="Thư viện bài đọc và câu chuyện">
+      <div className={styles.toolbar}><h2>Thư viện bài đọc &amp; câu chuyện</h2><div className="ll-actions">{(["list","gallery"] as const).map(item=><button type="button" className="ll-chip" key={item} aria-pressed={view===item} onClick={()=>setView(item)}>{item==="list"?"Danh sách":"Gallery"}</button>)}</div></div>
+      <div className={styles.filters}><label>Chủ đề<select className="ll-select" value={topic} onChange={e=>setTopic(e.target.value as typeof topic)}>{TOPICS.map(t=><option key={t}>{t}</option>)}</select></label><label>Độ khó<select className="ll-select" value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="all">Tất cả · dễ → khó</option>{[1,2,3,4,5].map(n=><option value={n} key={n}>Cấp {n}/5</option>)}</select></label></div>
+      <p className="ll-note">{filtered.length} / {EXPLORE_LIBRARY.length} bài · English + 中文 · cấp độ tương đối, không phải chứng nhận CEFR/HSK</p>
+      <div className={view==="gallery"?styles.gallery:styles.lessonList}>{filtered.map(item=><article key={item.id} className={styles.lessonCard}><div aria-hidden="true" className={styles.lessonIcon}>{item.icon}</div><div className={styles.lessonBody}><small>Ngày {item.day} · {item.topic} · Cấp {item.difficulty}/5</small><h3>{item.titleVi}</h3><p>{item.setting}</p><small>{item.reference.title}</small><p>{item.bridge}</p><small>{item.id===EXPLORE_DEMO.id?"Kokoro · MP3":"Giọng thiết bị · chưa có Kokoro"}</small><div className="ll-actions"><button type="button" className="button button--ghost" onClick={()=>open(item)}>Đọc &amp; nghe →</button></div></div></article>)}</div>
+      {!filtered.length&&<p>Không có bài phù hợp. Thử đổi bộ lọc.</p>}
+    </section>
+  </div>;
+}
+
+function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>void;onNext:()=>void}) {
   const [lang, setLang] = useState<ExploreLanguage>("en");
   const [mode, setMode] = useState<ExploreMode>("reading");
   const [showVi, setShowVi] = useState(false);
@@ -60,8 +90,9 @@ export function ReadExplore() {
   const locale: ExploreLocale = lang === "zh" ? "zh-CN" : accent;
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const plan = exploreAudioPlan(locale, mode);
-  const prepared = resolveExploreAudio(plan, manifest);
-  const track = EXPLORE_DEMO.tracks[lang];
+  const assetFor = (index?: number) => lesson.id === EXPLORE_DEMO.id ? resolveExploreAudio(exploreAudioPlan(locale, mode, index), manifest) : undefined;
+  const prepared = assetFor();
+  const track = lesson.tracks[lang];
   const lines: ExploreLine[] = track[mode];
 
   useEffect(() => () => { playbackId.current += 1; stopSpeech(); audioRef.current?.pause(); }, []);
@@ -69,7 +100,7 @@ export function ReadExplore() {
   function play(selection: ExploreLine[] = lines, lineIndex?: number, deviceOnly = false) {
     stop();
     const current = playbackId.current;
-    const asset = deviceOnly ? undefined : resolveExploreAudio(exploreAudioPlan(locale, mode, lineIndex), manifest);
+    const asset = deviceOnly ? undefined : assetFor(lineIndex);
     if (asset) {
       const audio = new Audio(asset.file);
       audioRef.current = audio;
@@ -122,11 +153,12 @@ export function ReadExplore() {
   return (
     <div className={"learning-page " + styles.root}>
       <header className="section-page__header">
-        <Link href="/learning" className="button button--ghost" style={touch}>← Learning</Link>
-        <p className="eyebrow">READ &amp; EXPLORE · BẢN THỬ NGHIỆM 06</p>
-        <h1>{EXPLORE_DEMO.titleVi}</h1>
+        <button type="button" className="button button--ghost" style={touch} onClick={onBack}>← Thư viện</button>
+        <p className="eyebrow">READ &amp; EXPLORE · NGÀY {lesson.day} · {lesson.topic}</p>
+        <h1>{lesson.titleVi}</h1>
         <p>Một chủ đề, hai ngôn ngữ. Đọc một ý tưởng, nghe một câu chuyện rồi tự nói lại.</p>
-        <small>{EXPLORE_DEMO.source} Không tính Done, điểm hay streak.</small>
+        <p><strong>Bối cảnh:</strong> {lesson.setting}</p><p className="ll-note">{lesson.bridge}</p>
+        <small>{lesson.source} Không tính Done, điểm hay streak.</small>
       </header>
       <section className="ll-guide" aria-label="Chọn ngôn ngữ và nội dung">
         <div className="ll-actions" role="group" aria-label="Ngôn ngữ">
@@ -152,7 +184,7 @@ export function ReadExplore() {
               const index = lines.findIndex(line => line.speaker === person.name);
               const segment = plan.segments[index];
               if (!segment) return null;
-              const clip = resolveExploreAudio(exploreAudioPlan(locale, "dialogue", index), manifest);
+              const clip = assetFor(index);
               return <div key={person.name} className={styles.voiceRow}>
                 <div><strong>{person.name} · {exploreVoiceName(segment.voice)}</strong><small>{segment.voice} · {person.gender === "female" ? "Nữ" : "Nam"}</small></div>
                 <button type="button" className="ll-chip" disabled={!clip} onClick={() => play([lines[index]], index)}>Nghe thử Kokoro</button>
@@ -162,7 +194,7 @@ export function ReadExplore() {
             <div><strong>{exploreVoiceName(plan.segments[0].voice)}</strong><small>{plan.segments[0].voice} · {mode === "reading" ? "Đọc sách" : "Kể chuyện"}</small></div>
             <button type="button" className="ll-chip" onClick={() => play()}>Nghe Kokoro</button>
           </div>)}
-          <p className="ll-note">Giọng được chọn theo nội dung và nhân vật. Các MP3 đã tạo có voice cố định; đổi Anh–Anh / Anh–Mỹ sẽ chuyển đúng bộ MP3, không đổi giọng hệ điều hành.</p>
+          <p className="ll-note">{prepared?"Các MP3 có voice cố định; đổi accent chuyển đúng bộ MP3.":"Bài mới chưa có MP3 Kokoro. Giọng thiết bị chỉ là phương án dự phòng."}</p>
         </section>
         <p className="ll-note">{prepared ? "Kokoro · MP3 tạo trước; nghe lại không gọi API." : "Chưa tạo được MP3 Kokoro cho phần này; dùng giọng thiết bị (không phải Kokoro)."} {mode === "reading" ? "Nhịp đọc rõ ràng." : mode === "story" ? "Nhịp kể tự nhiên." : "Hai nhân vật, giọng nhất quán."} {lang === "zh" && "Tiếng Trung sơ cấp đọc chậm hơn một chút."}</p>
         <RatePicker rate={rate} onRate={value => { stop(); setRate(value); }} />
@@ -179,9 +211,9 @@ export function ReadExplore() {
             {lang === "zh" && <button type="button" className="button button--ghost" style={touch} aria-pressed={showPinyin} onClick={() => setShowPinyin(v => !v)}>{showPinyin ? "Ẩn Pinyin" : "Hiện Pinyin"}</button>}
           </div>
           {mode === "reading" ? <article className={styles.paper} style={paper} aria-label="Trang sách">
-            <p style={{fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "#765a3c"}}>Max Learning · Chapter 01</p>
+            <p style={{fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "#765a3c"}}>Max Learning · Chapter {String(lesson.day).padStart(2,"0")}</p>
             <h2 lang={lang === "zh" ? "zh-Hans" : "en"} style={{fontFamily: "Georgia, serif", fontSize: "clamp(25px, 5vw, 38px)", lineHeight: 1.2, marginBlock: 16}}>{track.title}</h2>
-            <TeaIllustration />
+            {lesson.id===EXPLORE_DEMO.id?<TeaIllustration/>:<div className={styles.scene} role="img" aria-label={lesson.setting}>{lesson.icon}</div>}
             <p style={{fontSize: 12, marginBlock: 12, color: "#765a3c"}}>Minh họa gốc · Max Learning</p>
             {lines.map((line, i) => <div key={i} style={{marginBlock: 20}}>
               <p lang={lang === "zh" ? "zh-Hans" : "en"} style={{fontFamily: lang === "en" ? "Georgia, serif" : "serif", fontSize: 19, lineHeight: 1.85, textIndent: lang === "en" ? "1em" : "0"}}>{line.text}</p>
@@ -189,19 +221,19 @@ export function ReadExplore() {
               {showVi && <p style={{fontSize: 15, color: "#5f5140", lineHeight: 1.7}}>{line.vi}</p>}
             </div>)}
             <footer style={{borderTop: "1px solid #d9c6a6", paddingTop: 16, fontSize: 14, lineHeight: 1.6}}>
-              <strong>Nguồn &amp; tham khảo</strong><p>{EXPLORE_DEMO.source}</p>
-              <p>{EXPLORE_DEMO.reference.author} · <a style={{color: "#365d4c", textDecoration: "underline"}} href={EXPLORE_DEMO.reference.url} target="_blank" rel="noopener noreferrer">{EXPLORE_DEMO.reference.title} ↗</a></p>
-              <p>{EXPLORE_DEMO.reference.note}</p><p style={{textAlign: "center"}}>— 01 —</p>
+              <strong>Nguồn &amp; tham khảo</strong><p>{lesson.source}</p>
+              <p>{lesson.reference.author} · <a style={{color: "#365d4c", textDecoration: "underline"}} href={lesson.reference.url} target="_blank" rel="noopener noreferrer">{lesson.reference.title} ↗</a></p>
+              <p>{lesson.reference.note}</p><p style={{textAlign: "center"}}>— {String(lesson.day).padStart(2,"0")} —</p>
             </footer>
           </article> : <>
             {mode === "dialogue" && <div className={styles.cast} aria-label="Nhân vật hội thoại">{track.characters.map(person => <div key={person.name} className={styles.person}><strong>{person.name}</strong><small>{person.role} · {person.gender === "female" ? "Nữ" : "Nam"} · {person.age} tuổi</small></div>)}<p className="ll-note">Giọng chọn theo vai trò và giới tính nhân vật; tuổi là thông tin hư cấu, không phải tuổi của diễn viên đọc. MP3 Kokoro nếu đã tạo, nếu không dùng giọng thiết bị.</p></div>}
-            {mode === "story" && <figure style={{margin: "16px 0"}}><TeaIllustration story/><figcaption className="ll-note">Minh họa gốc: một vị khách ghé quán trà và được đón tiếp.</figcaption></figure>}
+            {mode === "story" && <figure style={{margin: "16px 0"}}>{lesson.id===EXPLORE_DEMO.id?<TeaIllustration story/>:<div className={styles.scene} role="img" aria-label={lesson.setting}>{lesson.icon}</div>}<figcaption className="ll-note">Bối cảnh: {lesson.setting}</figcaption></figure>}
             {lines.map((line, i) => <div key={i} style={mode === "dialogue" ? {border: "1px solid #b7a78d", borderRadius: 14, padding: 14, margin: "12px 0", marginLeft: i % 2 ? "8%" : 0, marginRight: i % 2 ? 0 : "8%", overflowWrap: "anywhere"} : {marginBlock: 16}}>
               {line.speaker && <strong>{line.speaker}</strong>}
               <p lang={lang === "zh" ? "zh-Hans" : "en"} className="text-lg leading-relaxed">{line.text}</p>
               {lang === "zh" && showPinyin && <p>{line.pinyin}</p>}
               {showVi && <p className="ll-note">{line.vi}</p>}
-              {mode === "dialogue" && <button type="button" className="button button--ghost" style={touch} disabled={!supported && !resolveExploreAudio(exploreAudioPlan(locale, "dialogue", i), manifest)} onClick={() => play([line], i)}>{resolveExploreAudio(exploreAudioPlan(locale, "dialogue", i), manifest) ? "Kokoro · câu " : "Giọng thiết bị · câu "}{i + 1}</button>}
+              {mode === "dialogue" && <button type="button" className="button button--ghost" style={touch} disabled={!supported && !assetFor(i)} onClick={() => play([line], i)}>{assetFor(i) ? "Kokoro · câu " : "Giọng thiết bị · câu "}{i + 1}</button>}
             </div>)}
             {mode === "dialogue" && <section aria-label="Từ khóa hội thoại" style={{marginTop: 24}}>
               <h3>Keywords &amp; Useful Chunks</h3><p>Mở từng cụm để học nghĩa, cách dùng và ví dụ mới.</p>
@@ -230,6 +262,7 @@ export function ReadExplore() {
         <p>Tìm bài cùng chủ đề, có phụ đề và vừa sức. Kết quả tìm kiếm chưa được tuyển chọn.</p>
         <a className="button button--ghost" style={touch} href={"https://www.youtube.com/results?search_query=" + encodeURIComponent(track.search)} target="_blank" rel="noopener noreferrer">Tìm bài nghe trên YouTube ↗</a>
       </section>
+      <div className="ll-actions"><button type="button" className="button button--ghost" onClick={onBack}>Về thư viện</button>{lesson.day<EXPLORE_LIBRARY.length&&<button type="button" className="button button--primary" onClick={onNext}>Bài tiếp theo →</button>}</div>
     </div>
   );
 }

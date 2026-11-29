@@ -4,7 +4,7 @@ export type ExploreLine = { text: string; vi: string; pinyin?: string; speaker?:
 export type ExploreKeyword = { term: string; meaning: string; explanation: string; example: string; exampleVi: string; pinyin?: string };
 export type ExploreCharacter = { name: string; role: string; gender: "female" | "male"; age: number };
 type ExploreVoice = { name: string; voiceURI: string; lang: string };
-type ExploreTrack = { characters: ExploreCharacter[];
+export type ExploreTrack = { characters: ExploreCharacter[];
   title: string; level: string; reading: ExploreLine[]; story: ExploreLine[]; dialogue: ExploreLine[];
   phrases: { term: string; explanation: string }[]; prompt: string; model: string;
   search: string; keywords: ExploreKeyword[];

@@ -21,3 +21,5 @@ For dialogue, define named characters with fictional age, gender and role; each 
 For V4 audio, use the approved contextual standard Neural voice plan. Publish only reviewed, authorized original lesson audio with a matching manifest. Use device voice when no verified asset exists. Never call synthesis from learner page or automate spending. Avoid exaggerated accents, emotion or age stereotypes; choose pace for comprehension and context.
 
 V5: prefer Kokoro pre-rendered audio; EN uses v1.0, Mandarin v1.1-zh. Verify voice IDs and actual spoken quality before release. No claim that generated speech is a real human recording. Preserve explicit device fallback when missing; do not use user answers as TTS input.
+
+V7 library authoring: one coherent theme per day; alternate life, travel, literature, technology, law/society, philosophy. Connect concepts and recycle useful words; source title/author/link and adaptation note required. Give a realistic setting and cast appropriate to register. No fabricated source or country-specific legal advice. Mark unavailable audio honestly. Expand in small reviewable batches, not random disconnected daily topics.
