@@ -10,6 +10,7 @@ evidence and never proves a CEFR, HSK or JLPT level.
 
 | ID | Priority | Status | Problem | Next smallest outcome |
 |---|---:|---|---|---|
+| LEARN-022 | P2 | Active / HOLD release | Daily knowledge, story and dialogue are not yet paired across EN/ZH. | Draft Read & Explore pilot; verify gates in docs/changes/LEARN-022-read-explore.md. |
 | LEARN-014 | P1 | Verified on preview | Daily selects new before due and reviews record no recall result. | Daily adaptive slice verified; real-phone QA pending. See `docs/changes/LEARN-014-recall-loop.md` and `docs/MAX-LEARNING-CONTEXT.md`. |
 | LEARN-013 | P2 | Verified locally | Conversation history is hidden and resume loses the speaking turn. | Resume saved turns and reopen completed practice; preview browser QA passed, real-phone QA pending. See `docs/changes/LEARN-013-resume-review.md`. |
 | ASSESS-001 | P1 | Planned | The product has self-reported levels and milestone UI, but insufficient unseen four-skill evidence to claim progress. | Keep level unchanged; attach weekly checks and a 28-day assessment to evidence records. |

@@ -28,6 +28,12 @@ export default async function LearningPage() {
 
       <LabEntry daily={daily} />
       <StudyBrief daily={daily} />
+      <section className="ll-guide" aria-labelledby="read-explore-entry">
+        <p className="eyebrow">TIẾNG ANH + TIẾNG TRUNG · DEMO</p>
+        <h2 id="read-explore-entry">Read &amp; Explore</h2>
+        <p>Một trang kiến thức, một câu chuyện đời thường và hội thoại cùng chủ đề, theo hai trình độ riêng.</p>
+        <Link className="button button--ghost" href="/learning/explore" style={{ minHeight: 44 }}>Khám phá bài mẫu →</Link>
+      </section>
       <StartLearning lessons={lessons.filter((lesson) => lesson.language === "zh")} />
       <LocalProgressSummary />
       <details><summary>Bài Daily dạng cũ (tiếng Anh, tiếng Trung) và lộ trình học</summary>
