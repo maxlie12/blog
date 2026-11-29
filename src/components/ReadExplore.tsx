@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AccentPicker, RatePicker, stopSpeech, useSpeechSupported, useAccent } from "@/components/listening/labShared";
-import { pickVoices, readAccent, readVoiceName } from "@/lib/englishVoice";
+import { pickVoices, readAccent, readVoiceName, voiceQuality } from "@/lib/englishVoice";
 import { EXPLORE_DEMO, assignExploreVoices, type ExploreLanguage, type ExploreMode, type ExploreLine } from "@/lib/readExplore";
 
 import styles from "./ReadExplore.module.css";
@@ -62,7 +62,7 @@ export function ReadExplore() {
   const track = EXPLORE_DEMO.tracks[lang];
   const lines: ExploreLine[] = track[mode];
 
-  useEffect(() => () => { stopSpeech(); audioRef.current?.pause(); }, []);
+  useEffect(() => () => { playbackId.current += 1; stopSpeech(); audioRef.current?.pause(); }, []);
   function stop() { playbackId.current += 1; stopSpeech(); audioRef.current?.pause(); audioRef.current = null; setStatus(""); }
   function play(selection: ExploreLine[] = lines, lineIndex?: number, deviceOnly = false) {
     stop();
@@ -89,24 +89,25 @@ export function ReadExplore() {
     const normalize = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace(/_/g, "-");
     const voices = lang === "en"
       ? pickVoices(all, deviceAccent, readVoiceName(deviceAccent)).filter(v => normalize(v) === deviceAccent.toLowerCase())
-      : all.filter(v => /^(zh-cn|zh-hans|cmn)(-|$)/.test(normalize(v)));
+      : all.filter(v => /^(zh-cn|zh-hans|cmn)(-|$)/.test(normalize(v)) && voiceQuality(v) >= 0).sort((a, b) => voiceQuality(a) - voiceQuality(b));
     if (!voices.length) {
       setStatus("Chưa có giọng phù hợp. Hãy thêm giọng trong cài đặt thiết bị, tải lại hoặc thử lại khi giọng đã nạp.");
       return;
     }
+    const narrator = mode === "story" ? (voices.find(v => v.voiceURI !== voices[0].voiceURI && voiceQuality(v) <= voiceQuality(voices[0])) ?? voices[0]) : voices[0];
     const cast = mode === "dialogue" ? track.characters : [];
     const assignments = assignExploreVoices(cast, voices);
     const distinctCount = new Set([...assignments.values()].map(voice => voice.voiceURI || voice.name)).size;
     const castNote = cast.length ? (distinctCount < cast.length ? "Thiết bị chỉ có một giọng phù hợp; phân biệt nhân vật bằng nhịp và cao độ." : cast.map(person => person.name + ": " + assignments.get(person.name)?.name).join(" · ")) : "";
-    setStatus("Đang nghe giọng thiết bị… " + castNote);
+    setStatus("Đang nghe giọng thiết bị… " + (castNote || narrator.name));
     selection.forEach((line, i) => {
       const utterance = new SpeechSynthesisUtterance(line.text);
       const person = cast.find(character => character.name === line.speaker);
-      utterance.voice = (person && assignments.get(person.name)) || voices[0];
+      utterance.voice = (person && assignments.get(person.name)) || narrator;
       utterance.lang = utterance.voice.lang;
       utterance.rate = rate / 0.9 * contextualPace(locale, mode);
       if (person && distinctCount < cast.length) utterance.pitch = person.gender === "female" ? 1.1 : 0.9;
-      utterance.onend = () => { if (current === playbackId.current && i === selection.length - 1) setStatus("Đã phát xong. " + castNote); };
+      utterance.onend = () => { if (current === playbackId.current && i === selection.length - 1) setStatus("Đã phát xong. " + (castNote || narrator.name)); };
       utterance.onerror = (event) => {
         if (current === playbackId.current && event.error !== "canceled" && event.error !== "interrupted") {
           synth.cancel();

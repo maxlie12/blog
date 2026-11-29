@@ -54,7 +54,8 @@ export function allExploreAudioPlans(): AudioPlan[] {
   });
 }
 
-const escapeXml = (text: string) => text.replace(/[<>&"']/g, char => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[char]!));
+const XML_ENTITIES: Record<string, string> = { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" };
+const escapeXml = (text: string) => text.replace(/[<>&"']/g, char => XML_ENTITIES[char]);
 
 export function azureSsml(plan: AudioPlan): string {
   return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="' + plan.locale + '">' +
