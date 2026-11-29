@@ -1,0 +1,34 @@
+# LEARN-022 — Read & Explore pilot
+Status: active / HOLD release. Owner request 2026-11-29. Baseline master 59ded2ee0d1becbe406a1864752e8460a09e69a5.
+
+## Problem and decision
+Existing English listening lab and Chinese Daily are separate; learner wants one daily theme, knowledge reading, daily-life story, dialogue and active retelling in both languages. Add one optional route, not a new LMS. Preserve daily automation, existing scoring, Done/review, auth, Japanese and database. Demo original material, not a copyrighted page. No private uploads, generated audio files, API calls, AI grading, persistent drafts or new dependency in this slice.
+
+## Acceptance
+- Given /learning, when choosing Read & Explore, then one shared theme with EN B1–B2 and Mandarin beginner adaptations appears.
+- Given either language, when choosing reading, story or dialogue, then see independently authored appropriate content; toggle Vietnamese and Mandarin Pinyin; explanations link phrases to meaning.
+- Given browser speech support and matching voices, when tapping listen, then device speech plays the selected material and stop/language switch/unmount cancels it. English honors existing accent selection; Mandarin uses Mandarin voice only or explicit unavailable notice. No claim of natural prerecorded audio.
+- Given retelling prompt, when answering aloud and opening model, then self-compare; no score, Done or persistence. Reload resets demo controls, existing progress unaffected.
+- Given no speech support/voice, text and manual practice remain available. 320/390px, keyboard, 44px targets and no forced animation.
+- Source attribution: original demo, external listening search links clearly marked uncurated. No external traffic until clicking a link.
+
+## Allowed scope
+Read existing Learning landing, labShared, englishVoice, context, architecture, delivery and skills. May edit:
+- docs/changes/LEARN-022-read-explore.md (this brief), docs/ISSUES.md (track pilot)
+- src/app/learning/page.tsx (one entry)
+- src/app/learning/explore/page.tsx (route)
+- src/components/ReadExplore.tsx (shared learner UI)
+- src/lib/readExplore.ts, src/lib/readExplore.test.ts (typed original fixture and validation)
+- .claude/skills/learning-content-experience/SKILL.md (authoring and QA guidance)
+Do not edit automation, daily packets, existing lesson engine, DB, auth, progress or dependencies.
+
+## Candidate tools (not installed)
+- PDF.js https://github.com/mozilla/pdf.js — extract selectable PDF text; Tesseract.js https://github.com/naptha/tesseract.js — image OCR, user-correct before adapting. Browser-local spike first; no cloud by default.
+- pinyin-pro https://github.com/zh-lx/pinyin-pro — context-aware Pinyin candidate, human-check polyphonic words and tones.
+- Kokoro https://huggingface.co/hexgrad/Kokoro-82M and https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh — pre-render English and Mandarin speech offline, compare with human recordings and verify model/voice licenses; no runtime inference on Vercel by default.
+- Existing @huggingface/transformers + transcribeWorker: reuse for future speaking transcription; never equate transcription with pronunciation grading.
+- Official YouTube player/link only; don't download or copy unauthorized audio/transcripts. Choose level, relevant topic, length, and captions manually.
+Future import: extract → confirm source text/rights → adapt separately by language → validate → preview → optionally save private/local. No copyrighted original uploaded to public Git. Daily publishing only after schema and explicit approval.
+
+## Gates
+npm test, npm run lint, npm run build; 320/390px and real iPhone voice tests; verify preview SHA and existing progress unchanged. No production release until gates pass. Connector access is not a build environment; local checkout DNS blocked. Use draft PR and CI as available. No independent QA agent available.
