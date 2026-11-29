@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-29",
+  "title": "Ở quầy trà: khách chỉ muốn chụp gì?",
+  "kind": "restart",
+  "note": "Hội thoại và bài tập do trợ lý tự soạn, không phải bài chính thức. Chỉ mục đầu là nhiệm vụ chính.",
+  "lessons": [
+    {
+      "id": "daily-2026-11-29-en-listening",
+      "language": "en",
+      "skill": "listening",
+      "title": "Khởi động 5 phút — hỏi trước khi chụp ảnh",
+      "level": "B1+ tự đánh giá",
+      "material": "Nora: Could I take a picture? I’d love to remember this tea stall.\nLinh: Of course. Do you want me to hold up the tin?\nNora: Actually, it’s the little cup I like. I’d rather not get anyone’s face in the shot.\nLinh: There’s an empty table by the window.",
+      "instructions": "Đọc lời thoại hoặc nghe qua tính năng đọc màn hình của thiết bị (giọng máy), rồi che văn bản. Chưa xác minh trình phát nội bộ cho bài Daily này.",
+      "exercises": "Vì sao Linh nhắc đến chiếc bàn trống? Trả lời bằng một câu tiếng Anh. Rồi đóng vai Linh: nói hoặc viết một câu đề nghị giúp Nora chụp đúng món đồ mà vẫn tôn trọng mong muốn của khách.",
+      "completionCriteria": "Tự tạo một câu giải thích và một lời đề nghị phù hợp."
+    },
+    {
+      "id": "daily-2026-11-29-zh-speaking",
+      "language": "zh",
+      "skill": "speaking",
+      "title": "Tùy chọn 5 phút — xin phép chụp ảnh",
+      "level": "Sơ cấp · hội thoại",
+      "material": "可以……吗？ kěyǐ … ma? — có thể… được không?\n拍照 pāizhào — chụp ảnh\n这个茶杯 zhège chábēi — chiếc chén trà này\n那个茶壶 nàge cháhú — chiếc ấm trà kia",
+      "instructions": "Đọc các cụm rồi che chữ. Nhớ lại động từ 拍 (pāi, chụp); khi nêu đồ vật, đặt tên đồ vật ngay sau động từ này.",
+      "exercises": "Ở vai khách, tự nói rồi gõ câu xin phép chụp chiếc chén. Không nhìn mẫu, gõ một câu mới để xin chụp chiếc ấm ở xa. Viết tay tùy chọn, không lưu, không tự chấm.",
+      "completionCriteria": "Tự nói lời xin phép và gõ được hai câu có đối tượng khác nhau."
+    },
+    {
+      "id": "daily-2026-11-29-en-writing",
+      "language": "en",
+      "skill": "writing",
+      "title": "Tùy chọn · Blog Seed — The Detail I Almost Missed",
+      "level": "B1+ tự đánh giá",
+      "material": "at first glance — thoạt nhìn; I almost missed… — tôi suýt bỏ qua…; what caught my eye was… — điều khiến tôi chú ý là…; it reminded me of… — nó gợi tôi nhớ đến…; on a closer look — khi nhìn kỹ hơn; since then — kể từ đó.",
+      "instructions": "Chọn một chi tiết có thật bạn từng suýt bỏ qua trên đường đi, trong dự án hoặc lúc trò chuyện. Tự viết bản nháp tiếng Anh 100–150 từ trong 10–15 phút, không cần đăng blog.",
+      "exercises": "1. Ban đầu bạn đang chú ý đến việc gì? 2. Chi tiết cụ thể nào khiến bạn dừng lại? 3. Sau khi nhận ra nó, bạn đã thay đổi một hành động hoặc suy nghĩ nào?",
+      "completionCriteria": "Bản nháp do bạn tự viết. Nếu muốn, gửi về ChatGPT để sửa một lỗi lập luận, một lỗi ngôn ngữ và nhận đề xuất bản chỉnh sửa. Không dùng bài này để xếp trình độ."
+    }
+  ]
+}
