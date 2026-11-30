@@ -26,14 +26,16 @@ export default async function LearningPage() {
         <p>Tiếng Anh học ở Phòng nghe: mỗi ngày một bài mới, cùng 6 bước từ vựng → nghe → đọc → viết → nói → kết quả, có chấm điểm. Tiếng Trung ở thẻ bên dưới. Có thể dừng và quay lại lúc rảnh; không có bài bù bắt buộc.</p>
       </header>
 
+      <section className="ll-guide" aria-labelledby="read-explore-entry" style={{ display: "grid", gap: 12, padding: 20, marginBlock: 16, border: "1px solid #64748b", borderRadius: 18, background: "linear-gradient(135deg, rgba(14, 165, 233, 0.10), rgba(99, 102, 241, 0.06))" }}>
+        <span aria-hidden="true" style={{ fontSize: 32 }}>📚</span>
+        <p className="eyebrow" style={{ margin: 0 }}>DAILY READING · ENGLISH + 中文</p>
+        <h2 id="read-explore-entry" style={{ margin: 0 }}>Đọc sách &amp; Khám phá</h2>
+        <p style={{ margin: 0 }}>Đọc kiến thức và câu chuyện song ngữ mỗi ngày, khám phá sách, văn học, du lịch, công nghệ và triết học. Có từ vựng, hội thoại và nghe đọc.</p>
+        <Link className="button button--ghost" href="/learning/explore" style={{ minHeight: 48, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>Mở thư viện bài đọc →</Link>
+      </section>
+
       <LabEntry daily={daily} />
       <StudyBrief daily={daily} />
-      <section className="ll-guide" aria-labelledby="read-explore-entry">
-        <p className="eyebrow">TIẾNG ANH + TIẾNG TRUNG · DEMO</p>
-        <h2 id="read-explore-entry">Read &amp; Explore</h2>
-        <p>Một trang kiến thức, một câu chuyện đời thường và hội thoại cùng chủ đề, theo hai trình độ riêng.</p>
-        <Link className="button button--ghost" href="/learning/explore" style={{ minHeight: 44 }}>Mở thư viện bài đọc →</Link>
-      </section>
       <StartLearning lessons={lessons.filter((lesson) => lesson.language === "zh")} />
       <LocalProgressSummary />
       <details><summary>Bài Daily dạng cũ (tiếng Anh, tiếng Trung) và lộ trình học</summary>
