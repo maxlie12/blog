@@ -183,6 +183,27 @@ function draftHints(lang:ExploreLanguage,topic:string,branch:StoryBranch,level:P
  return [...new Map(pool.map(h=>[h.term,h])).values()].sort((a,b)=>Number(hasDraftTerm(draft,a.term,lang))-Number(hasDraftTerm(draft,b.term,lang))).slice(0,level==="basic"?3:6);
 }
 
+type ReviewCard = {term:string;vi:string;example:string;group:string;stage:number;due:number;misses:number;hits:number;uses:string[]};
+const REVIEW_DAYS=[1,3,7,14];
+function loadReviewCards(lang:ExploreLanguage):Record<string,ReviewCard>{
+ try{
+  const raw:unknown=JSON.parse(localStorage.getItem("explore-review-v1:"+lang)||"{}");
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return {};
+  const cards:Record<string,ReviewCard>={};
+  for(const [key,value] of Object.entries(raw)){
+   if(!value||typeof value!=="object")continue;
+   const v=value as Partial<ReviewCard>;
+   if(typeof v.term!=="string"||v.term!==key||typeof v.vi!=="string"||typeof v.example!=="string"||typeof v.group!=="string"||typeof v.stage!=="number"||typeof v.due!=="number"||typeof v.hits!=="number"||typeof v.misses!=="number"||![v.stage,v.due,v.hits,v.misses].every(Number.isFinite)||!Array.isArray(v.uses))continue;
+   cards[key]={term:v.term,vi:v.vi,example:v.example,group:v.group,stage:Math.max(0,Math.min(3,Math.floor(v.stage))),due:v.due,hits:v.hits,misses:v.misses,uses:v.uses.filter((x):x is string=>typeof x==="string").slice(-60)};
+  }
+  return cards;
+ }catch{return {};}
+}
+function allKnownHints(lang:ExploreLanguage):BranchHint[]{
+ const source=[...Object.values(BRANCH_HINTS[lang]),...Object.values(BASIC_HINTS[lang]),...Object.values(STRETCH_HINTS[lang]),...Object.values(TOPIC_HINTS[lang])];
+ return source.flat().map(([term,vi,example,group])=>({term,vi,example,group}));
+}
+
 function StoryWorkshop({lesson,lang}: {lesson:ExploreLesson;lang:ExploreLanguage}) {
   const track=lesson.tracks[lang];
   const storageKey="explore-draft-v1:"+lesson.id+":"+lang;
@@ -193,18 +214,46 @@ function StoryWorkshop({lesson,lang}: {lesson:ExploreLesson;lang:ExploreLanguage
   const [practiceLevel,setPracticeLevel]=useState<PracticeLevel>(lang==="en"?"standard":"basic");
   const [followDraft,setFollowDraft]=useState(true);
   const [practiceWords,setPracticeWords]=useState<Record<string,number>>({});
-  useEffect(()=>{const timer=window.setTimeout(()=>{try{const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");if(typeof saved.draft==="string")setDraft(saved.draft);if(["basic","standard","stretch"].includes(saved.level))setPracticeLevel(saved.level);if(typeof saved.followDraft==="boolean")setFollowDraft(saved.followDraft);try{const weak=JSON.parse(localStorage.getItem("explore-practice-v1:"+lang)||"{}");if(weak&&typeof weak==="object"&&!Array.isArray(weak))setPracticeWords(Object.fromEntries(Object.entries(weak).filter(([,v])=>typeof v==="number"&&Number.isFinite(v)&&v>0)));}catch{/* optional */}if(["choice","challenge","own","partner","emotion"].includes(saved.direction))setDirection(saved.direction);}catch{/* optional */}setReady(true);},0);return()=>window.clearTimeout(timer);},[storageKey,lang]);
+  const [reviewCards,setReviewCards]=useState<Record<string,ReviewCard>>({});
+  const [reviewTerm,setReviewTerm]=useState("");
+  const [revealed,setRevealed]=useState(false);
+  const [now,setNow]=useState(0);
+  useEffect(()=>{const timer=window.setTimeout(()=>{try{const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");if(typeof saved.draft==="string")setDraft(saved.draft);if(["basic","standard","stretch"].includes(saved.level))setPracticeLevel(saved.level);if(typeof saved.followDraft==="boolean")setFollowDraft(saved.followDraft);try{const weak=JSON.parse(localStorage.getItem("explore-practice-v1:"+lang)||"{}");if(weak&&typeof weak==="object"&&!Array.isArray(weak))setPracticeWords(Object.fromEntries(Object.entries(weak).filter((entry): entry is [string,number]=>typeof entry[1]==="number"&&Number.isFinite(entry[1])&&entry[1]>0)));}catch{/* optional */}if(["choice","challenge","own","partner","emotion"].includes(saved.direction))setDirection(saved.direction);}catch{/* optional */}setReviewCards(loadReviewCards(lang));setNow(Date.now());setReady(true);},0);const clock=window.setInterval(()=>setNow(Date.now()),60000);return()=>{window.clearTimeout(timer);window.clearInterval(clock);};},[storageKey,lang]);
   useEffect(()=>{if(ready)try{localStorage.setItem(storageKey,JSON.stringify({draft,direction,level:practiceLevel,followDraft}));}catch{/* optional */}},[draft,direction,practiceLevel,followDraft,ready,storageKey]);
   useEffect(()=>{if(ready)try{localStorage.setItem("explore-practice-v1:"+lang,JSON.stringify(practiceWords));}catch{/* optional */}},[practiceWords,ready,lang]);
+  useEffect(()=>{if(ready)try{localStorage.setItem("explore-review-v1:"+lang,JSON.stringify(reviewCards));}catch{/* optional */}},[reviewCards,ready,lang]);
   const en=lang==="en";
   const starters=en?(direction==="challenge"?["However, something unexpected happened...","Despite the difficulties, ..."]:direction==="own"?["Meanwhile, ...","What nobody expected was..."]:["After thinking for a moment, ...","Instead of giving up, ..."]):(direction==="challenge"?["可是，...","虽然...，但是..."]:direction==="own"?["突然，...","没想到..."]:["后来，...","他决定..."]);
   const inferred=getDraftBranch(lang,draft,direction);
   const effectiveBranch=followDraft?inferred:getDraftBranch(lang,"",direction);
-  const hints=draftHints(lang,lesson.topic,effectiveBranch,practiceLevel,draft);
+  const currentHints=draftHints(lang,lesson.topic,effectiveBranch,practiceLevel,draft);
+  const known=[...allKnownHints(lang),...track.keywords.map(k=>({term:k.term,vi:k.meaning,example:k.example,group:"Trong bài"}))];
+  const due=Object.values(reviewCards).filter(card=>card.due<=now).sort((a,b)=>b.misses-a.misses||a.due-b.due);
+  const relevantTerms=new Set(currentHints.map(h=>h.term));
+  const recycled=due.filter(card=>relevantTerms.has(card.term)&&!hasDraftTerm(draft,card.term,lang)).slice(0,2);
+  const hints=[...new Map([...recycled,...currentHints].map(h=>[h.term,h])).values()].slice(0,practiceLevel==="basic"?3:6);
+  const activeReview=due.find(card=>card.term===reviewTerm)??due[0];
   const rules=DRAFT_RULES[lang].filter(r=>r.pattern.test(draft)).slice(0,4);
   const practiceList=Object.entries(practiceWords).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  function markPractice(term:string){setPracticeWords(old=>({...old,[term]:(old[term]??0)+1}));}
-  const branchStarters=effectiveBranch==="partner"?(en?["They decided to work together because...","If they could build mutual trust, ..."]:["他们决定一起...","如果我们一起合作，..."]):effectiveBranch==="emotion"?(en?["For the first time, she felt...","Although he was worried, ..."]:["她觉得...","虽然他很担心，但是..."]):starters;
+  function markPractice(term:string){
+    setPracticeWords(old=>({...old,[term]:(old[term]??0)+1}));
+    const hint=known.find(h=>h.term===term);
+    if(hint)setReviewCards(old=>({...old,[term]:old[term]??{...hint,stage:0,due:Date.now(),misses:0,hits:0,uses:[]}}));
+    setNow(Date.now());
+  }
+  function gradeReview(card:ReviewCard,remembered:boolean){
+    const time=Date.now();
+    setReviewCards(old=>{const current=old[card.term];if(!current)return old;const stage=remembered?Math.min(3,current.stage+1):0;return {...old,[card.term]:{...current,stage,due:time+(remembered?REVIEW_DAYS[current.stage]*86400000:600000),hits:current.hits+(remembered?1:0),misses:current.misses+(remembered?0:1)}};});
+    setRevealed(false);setReviewTerm("");setNow(time);
+  }
+  function recordUsage(){
+    setReviewCards(old=>Object.fromEntries(Object.entries(old).map(([term,card])=>[term,hasDraftTerm(draft,term,lang)&&!card.uses.includes(lesson.id)?{...card,uses:[...card.uses,lesson.id].slice(-60)}:card])));
+  }
+  function importLegacyTerms(){
+    const oldTerms=Object.keys(practiceWords);
+    setReviewCards(old=>{const next={...old};for(const term of oldTerms){const hint=known.find(h=>h.term===term);if(hint&&!next[term])next[term]={...hint,stage:0,due:Date.now(),misses:0,hits:0,uses:[]};}return next;});setNow(Date.now());
+  }
+  const branchStarters=effectiveBranch==="partner"?(en?["They decided to work together because...","If they could build mutual trust, ..."]:["他们决定一起...","如果我们一起合作，..."]):effectiveBranch==="emotion"?(en?["For the first time, she felt...","Although he was worried, ..."]:["她觉得...","虽然他很担心，但是..."]):effectiveBranch==="challenge"?(en?["However, something unexpected happened...","Despite the difficulties, ..."]:["可是，...","虽然...，但是..."]):effectiveBranch==="own"?(en?["Meanwhile, ...","What nobody expected was..."]:["突然，...","没想到..."]):effectiveBranch==="choice"?(en?["After thinking for a moment, ...","Instead of giving up, ..."]:["后来，...","他决定..."]):starters;
   const [hintMode,setHintMode]=useState("context");
   const count=en?(draft.trim()?draft.trim().split(/\s+/).length:0):Array.from(draft).filter(ch=>/\p{Script=Han}/u.test(ch)).length;
   const found=[...new Set([...track.keywords.map(k=>k.term),...hints.map(k=>k.term)])].filter(term=>hasDraftTerm(draft,term,lang));
@@ -216,14 +265,24 @@ function StoryWorkshop({lesson,lang}: {lesson:ExploreLesson;lang:ExploreLanguage
     <section style={{border:"1px solid #64748b",borderRadius:12,padding:12,marginBlock:12}} aria-label="Trợ lý từ vựng">
       <h3>Contextual Vocabulary Assistant</h3><p className="ll-note">Gợi ý theo tín hiệu từ khóa trong đoạn đang viết, chủ đề và trình độ đã chọn. Không gọi AI và không suy luận chắc chắn ý định.</p><label style={{display:"block"}}>Trình độ hỗ trợ<select className="ll-select" value={practiceLevel} onChange={e=>setPracticeLevel(e.target.value as PracticeLevel)}><option value="basic">{en?"A1–A2 · dễ":"Sơ cấp · dễ"}</option><option value="standard">{en?"B1–B2 · tiêu chuẩn":"Trung cấp · tiêu chuẩn"}</option><option value="stretch">{en?"B2+ · thử thách":"Nâng cao · thử thách"}</option></select></label><label style={{display:"block",marginBlock:8}}><input type="checkbox" checked={followDraft} onChange={e=>setFollowDraft(e.target.checked)}/> Theo nội dung đang viết</label><p className="ll-note">Hướng gợi ý: {BRANCH_LABELS[effectiveBranch]}{followDraft&&draft.trim()?" · nhận diện từ khóa":""}. Có thể tắt tự động để giữ nhánh đã chọn.</p>
       <label>Mức hỗ trợ<select className="ll-select" value={hintMode} onChange={e=>setHintMode(e.target.value)}><option value="context">Gợi ý theo nhánh và chủ đề</option><option value="review">Ôn từ trong bài</option><option value="off">Tự viết không gợi ý</option></select></label>
-      {hintMode==="context"&&<div>{hints.map(h=><details key={h.term} style={{paddingBlock:8,borderBottom:"1px solid #64748b55"}}><summary><strong>{h.term}</strong> — {h.vi} <small>· {h.group}{hasDraftTerm(draft,h.term,lang)?" · Đã gặp trong bản viết":""}</small></summary><p>{h.example}</p><button type="button" className="ll-chip" onClick={()=>{setDraft(v=>(v+(v?" ":"")+h.term).slice(0,12000));setCopied("");}}>Thêm cụm vào cuối bản nháp +</button> <button type="button" className="ll-chip" onClick={()=>markPractice(h.term)}>Cần luyện thêm{practiceWords[h.term]?" · "+practiceWords[h.term]:""}</button></details>)}</div>}
-      {hintMode==="review"&&<div>{track.keywords.slice(0,8).map(k=><details key={k.term}><summary><strong>{k.term}</strong> — {k.meaning}</summary><p>{k.explanation}</p><p>{k.example}</p></details>)}</div>}
+      {hintMode==="context"&&<div>{hints.map(h=><details key={h.term} style={{paddingBlock:8,borderBottom:"1px solid #64748b55"}}><summary><strong>{h.term}</strong> — {h.vi} <small>· {h.group}{recycled.some(card=>card.term===h.term)?" · Đến hạn ôn":""}{hasDraftTerm(draft,h.term,lang)?" · Đã gặp trong bản viết":""}</small></summary><p>{h.example}</p><button type="button" className="ll-chip" onClick={()=>{setDraft(v=>(v+(v?" ":"")+h.term).slice(0,12000));setCopied("");}}>Thêm cụm vào cuối bản nháp +</button> <button type="button" className="ll-chip" onClick={()=>markPractice(h.term)}>Cần luyện thêm{practiceWords[h.term]?" · "+practiceWords[h.term]:""}</button></details>)}</div>}
+      {hintMode==="review"&&<div>{track.keywords.slice(0,8).map(k=><details key={k.term}><summary><strong>{k.term}</strong> — {k.meaning}</summary><p>{k.explanation}</p><p>{k.example}</p><button type="button" className="ll-chip" onClick={()=>markPractice(k.term)}>Cần luyện thêm</button></details>)}</div>}
     </section>
     {hintMode!=="off"&&<details><summary>Cấu trúc và câu mở đầu</summary>{track.phrases.slice(0,3).map(p=><p key={p.term}><strong>{p.term}</strong> — {p.explanation}</p>)}{branchStarters.map(s=><button type="button" key={s} className="ll-chip" onClick={()=>{setDraft(v=>(v+(v?"\n":"")+s).slice(0,12000));setCopied("");}}>{s} +</button>)}</details>}
     <label style={{display:"block",marginBlock:12}}>Bản viết của bạn<textarea className="ll-select" style={{display:"block",width:"100%",minHeight:180,resize:"vertical"}} value={draft} maxLength={12000} onChange={e=>{setDraft(e.target.value);setCopied("");}} placeholder={hintMode==="off"?"":branchStarters[0]}/></label>
     {hintMode!=="off"&&<section style={{border:"1px solid #64748b55",borderRadius:12,padding:12,marginBlock:12}} aria-label="Phân tích bản viết">
       <h3>Phân tích từ vựng &amp; ngữ cảnh</h3>
       {draft.trim()?<><p className="ll-note">Đã thấy {found.length} cụm mục tiêu theo mặt chữ; không đồng nghĩa với đã dùng đúng. Các cụm chưa xuất hiện không phải bằng chứng người học yếu.</p>{rules.length?<ul>{rules.map(rule=><li key={rule.message}>{rule.message}</li>)}</ul>:<p>Chưa phát hiện mẫu cần kiểm tra trong bộ quy tắc hiện có; không phải xác nhận bài viết đúng.</p>}</>:<p>Viết một vài câu để nhận gợi ý và kiểm tra mẫu sử dụng.</p>}
+      <h4>Ôn từ 1–3–7–14 ngày</h4>
+      <p className="ll-note">{Object.keys(reviewCards).length} cụm trong sổ ôn · {due.length} đến hạn. Tự nhớ nghĩa trước khi mở đáp án; đây là tự đánh giá, không phải chấm tự động.</p>
+      {practiceList.some(([term])=>!reviewCards[term])&&<button type="button" className="ll-chip" onClick={importLegacyTerms}>Thêm từ đã đánh dấu trước đây vào sổ ôn</button>}
+      {activeReview&&<div key={activeReview.term} style={{border:"1px solid #64748b55",padding:12,borderRadius:10}}>
+        <strong>{activeReview.term}</strong><p className="ll-note">Tự nhớ nghĩa tiếng Việt.</p>
+        {!revealed?<button type="button" className="ll-chip" onClick={()=>{setReviewTerm(activeReview.term);setRevealed(true);}}>Mở đáp án</button>:<><p>{activeReview.vi}</p><p>{activeReview.example}</p><div className="ll-actions"><button type="button" className="ll-chip" onClick={()=>gradeReview(activeReview,false)}>Chưa nhớ · ôn lại sau 10 phút</button><button type="button" className="ll-chip" onClick={()=>gradeReview(activeReview,true)}>Nhớ đúng · ôn sau {REVIEW_DAYS[activeReview.stage]} ngày</button></div></>}
+      </div>}
+      {!activeReview&&<p>Chưa có từ đến hạn. Đánh dấu từ trong gợi ý để thêm vào sổ ôn.</p>}
+      <button type="button" className="ll-chip" disabled={!draft.trim()} onClick={recordUsage}>Ghi nhận cụm xuất hiện trong bản viết</button>
+      <details><summary>Lịch sử luyện tập</summary>{Object.values(reviewCards).slice(0,60).map(card=><p key={card.term}><strong>{card.term}</strong> · nhớ {card.hits} · quên {card.misses} · xuất hiện trong {card.uses.length} bài · ôn {new Date(card.due).toLocaleDateString("vi-VN")}</p>)}<p className="ll-note">Số bài chỉ phản ánh cụm xuất hiện theo mặt chữ, không chứng minh sử dụng đúng.</p></details>
       <h4>Cụm cần luyện thêm</h4><p className="ll-note">Danh sách cá nhân theo số lần bạn đánh dấu, lưu trên thiết bị và dùng lại giữa các bài cùng ngôn ngữ.</p>
       {practiceList.length?practiceList.map(([term,n])=><div key={term} className="ll-actions"><span>{term} · {n} lần đánh dấu</span><button type="button" className="ll-chip" onClick={()=>setPracticeWords(old=>{const next={...old};delete next[term];return next;})}>Bỏ đánh dấu</button></div>):<p>Chưa có cụm được đánh dấu.</p>}
     </section>}
