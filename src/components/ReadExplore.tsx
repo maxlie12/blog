@@ -93,6 +93,47 @@ function GlossedLine({line, keywords, lang, showVi}: {line: ExploreLine; keyword
   </div>;
 }
 
+type BranchHint = {term:string;vi:string;example:string;group:string};
+type StoryBranch = "choice"|"challenge"|"own"|"partner"|"emotion";
+const BRANCH_HINTS: Record<ExploreLanguage, Record<StoryBranch, string[][]>> = {
+ en:{
+ choice:[["weigh the options","cân nhắc các lựa chọn","He took a moment to weigh the options.","Quyết định"],["reconsider the approach","xem xét lại cách tiếp cận","She decided to reconsider the approach.","Hành động"],["make an informed decision","đưa ra quyết định có căn cứ","He wanted to make an informed decision.","Quyết định"],["in the long run","về lâu dài","It might help them in the long run.","Từ nối"]],
+ challenge:[["face a setback","đối mặt với trở ngại","They had to face a setback.","Hành động"],["identify the root cause","xác định nguyên nhân gốc rễ","She tried to identify the root cause.","Giải quyết"],["remain calm","giữ bình tĩnh","He tried to remain calm.","Cảm xúc"],["as a result","kết quả là","As a result, they changed their plan.","Từ nối"]],
+ own:[["seize an opportunity","nắm bắt cơ hội","She decided to seize an opportunity.","Hành động"],["an unexpected encounter","cuộc gặp bất ngờ","An unexpected encounter changed his plans.","Diễn biến"],["make steady progress","tiến bộ đều đặn","They began to make steady progress.","Hành động"],["meanwhile","trong lúc đó","Meanwhile, her friend waited outside.","Từ nối"]],
+ partner:[["build mutual trust","xây dựng lòng tin lẫn nhau","They needed to build mutual trust.","Quan hệ"],["reach an agreement","đạt được thỏa thuận","They finally managed to reach an agreement.","Hành động"],["share a common goal","chia sẻ mục tiêu chung","They realised they could share a common goal.","Quan hệ"],["complement each other's skills","bổ sung kỹ năng cho nhau","They could complement each other's skills.","Hợp tác"]],
+ emotion:[["feel overwhelmed","cảm thấy quá tải","She began to feel overwhelmed.","Cảm xúc"],["regain confidence","lấy lại tự tin","He slowly began to regain confidence.","Phát triển"],["express gratitude","bày tỏ lòng biết ơn","She wanted to express gratitude.","Quan hệ"],["come to terms with","chấp nhận một thực tế khó khăn","He had to come to terms with the change.","Suy ngẫm"]]
+ },
+ zh:{
+ choice:[["做决定","đưa ra quyết định","他需要做决定。","Quyết định"],["考虑一下","cân nhắc một chút","我想考虑一下。","Hành động"],["改变计划","thay đổi kế hoạch","她决定改变计划。","Hành động"],["以后","sau này","以后我们再谈。","Thời gian"]],
+ challenge:[["遇到困难","gặp khó khăn","他们遇到困难了。","Diễn biến"],["解决问题","giải quyết vấn đề","我们一起解决问题。","Hành động"],["别着急","đừng vội","别着急，慢慢来。","Cảm xúc"],["所以","vì vậy","下雨了，所以我们回家。","Từ nối"]],
+ own:[["新的机会","cơ hội mới","她找到了新的机会。","Diễn biến"],["没想到","không ngờ","没想到他也来了。","Diễn biến"],["慢慢进步","tiến bộ dần","他在慢慢进步。","Phát triển"],["同时","đồng thời","同时，她也在学习。","Từ nối"]],
+ partner:[["互相信任","tin tưởng lẫn nhau","我们应该互相信任。","Quan hệ"],["一起合作","cùng hợp tác","他们决定一起合作。","Hành động"],["共同的目标","mục tiêu chung","我们有共同的目标。","Quan hệ"],["互相帮助","giúp đỡ lẫn nhau","朋友应该互相帮助。","Hợp tác"]],
+ emotion:[["有点担心","hơi lo lắng","她有点担心。","Cảm xúc"],["有信心","có tự tin","他现在有信心了。","Cảm xúc"],["表示感谢","bày tỏ lòng biết ơn","她向朋友表示感谢。","Quan hệ"],["接受现实","chấp nhận thực tế","他需要接受现实。","Suy ngẫm"]]
+ }
+};
+const TOPIC_HINTS: Record<ExploreLanguage, Record<string,string[][]>> = {
+ en:{
+ "Đời sống":[["make someone feel welcome","khiến ai cảm thấy được chào đón","She tried to make the visitor feel welcome.","Chủ đề"],["offer a helping hand","giúp đỡ","He decided to offer a helping hand.","Chủ đề"]],
+ "Du lịch":[["change the itinerary","đổi lịch trình","They had to change the itinerary.","Chủ đề"],["ask a local for advice","hỏi lời khuyên người địa phương","She decided to ask a local for advice.","Chủ đề"]],
+ "Văn học":[["return the favour","trả ơn","He hoped to return the favour one day.","Chủ đề"],["underestimate someone","đánh giá thấp ai","They should not underestimate someone.","Chủ đề"]],
+ "Công nghệ":[["reproduce the issue","tái hiện lỗi","They tried to reproduce the issue.","Chủ đề"],["verify the solution","kiểm chứng giải pháp","She wanted to verify the solution.","Chủ đề"]],
+ "Pháp lý & xã hội":[["listen to both sides","lắng nghe cả hai phía","She decided to listen to both sides.","Chủ đề"],["examine the evidence","xem xét bằng chứng","They agreed to examine the evidence.","Chủ đề"]],
+ "Triết học":[["consider another perspective","xem xét góc nhìn khác","He tried to consider another perspective.","Chủ đề"],["put reflection into practice","đưa suy ngẫm vào thực hành","She wanted to put reflection into practice.","Chủ đề"]]
+ },
+ zh:{
+ "Đời sống":[["招待客人","tiếp đãi khách","她喜欢招待客人。","Chủ đề"],["帮助别人","giúp người khác","他想帮助别人。","Chủ đề"]],
+ "Du lịch":[["改变路线","đổi tuyến đường","他们决定改变路线。","Chủ đề"],["问路","hỏi đường","她去问路了。","Chủ đề"]],
+ "Văn học":[["自己的长处","sở trường của mình","每个人都有自己的长处。","Chủ đề"],["帮助朋友","giúp bạn bè","他想帮助朋友。","Chủ đề"]],
+ "Công nghệ":[["检查代码","kiểm tra code","我们一起检查代码。","Chủ đề"],["找到原因","tìm ra nguyên nhân","她找到了原因。","Chủ đề"]],
+ "Pháp lý & xã hội":[["了解事实","tìm hiểu sự thật","我们先了解事实。","Chủ đề"],["听不同的意见","nghe ý kiến khác nhau","他愿意听不同的意见。","Chủ đề"]],
+ "Triết học":[["尊重别人","tôn trọng người khác","我们应该尊重别人。","Chủ đề"],["换个角度","đổi góc nhìn","我们可以换个角度想。","Chủ đề"]]
+ }
+};
+function branchHints(lang:ExploreLanguage,topic:string,direction:string):BranchHint[]{
+ const branch=Object.prototype.hasOwnProperty.call(BRANCH_HINTS[lang],direction)?direction as StoryBranch:"choice";
+ return [...BRANCH_HINTS[lang][branch],...(TOPIC_HINTS[lang][topic]??[])].map(([term,vi,example,group])=>({term,vi,example,group}));
+}
+
 function StoryWorkshop({lesson,lang}: {lesson:ExploreLesson;lang:ExploreLanguage}) {
   const track=lesson.tracks[lang];
   const storageKey="explore-draft-v1:"+lesson.id+":"+lang;
@@ -100,20 +141,28 @@ function StoryWorkshop({lesson,lang}: {lesson:ExploreLesson;lang:ExploreLanguage
   const [direction,setDirection]=useState("choice");
   const [ready,setReady]=useState(false);
   const [copied,setCopied]=useState("");
-  useEffect(()=>{const timer=window.setTimeout(()=>{try{const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");if(typeof saved.draft==="string")setDraft(saved.draft);if(["choice","challenge","own"].includes(saved.direction))setDirection(saved.direction);}catch{/* optional */}setReady(true);},0);return()=>window.clearTimeout(timer);},[storageKey]);
+  useEffect(()=>{const timer=window.setTimeout(()=>{try{const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");if(typeof saved.draft==="string")setDraft(saved.draft);if(["choice","challenge","own","partner","emotion"].includes(saved.direction))setDirection(saved.direction);}catch{/* optional */}setReady(true);},0);return()=>window.clearTimeout(timer);},[storageKey]);
   useEffect(()=>{if(ready)try{localStorage.setItem(storageKey,JSON.stringify({draft,direction}));}catch{/* optional */}},[draft,direction,ready,storageKey]);
   const en=lang==="en";
   const starters=en?(direction==="challenge"?["However, something unexpected happened...","Despite the difficulties, ..."]:direction==="own"?["Meanwhile, ...","What nobody expected was..."]:["After thinking for a moment, ...","Instead of giving up, ..."]):(direction==="challenge"?["可是，...","虽然...，但是..."]:direction==="own"?["突然，...","没想到..."]:["后来，...","他决定..."]);
+  const hints=branchHints(lang,lesson.topic,direction);
+  const branchStarters=direction==="partner"?(en?["They decided to work together because...","If they could build mutual trust, ..."]:["他们决定一起...","如果我们一起合作，..."]):direction==="emotion"?(en?["For the first time, she felt...","Although he was worried, ..."]:["她觉得...","虽然他很担心，但是..."]):starters;
+  const [hintMode,setHintMode]=useState("context");
   const count=en?(draft.trim()?draft.trim().split(/\s+/).length:0):Array.from(draft).filter(ch=>/\p{Script=Han}/u.test(ch)).length;
-  const found=track.keywords.filter(k=>draft.toLowerCase().includes(k.term.toLowerCase()));
+  const found=[...new Set([...track.keywords.map(k=>k.term),...hints.map(k=>k.term)])].filter(term=>draft.toLowerCase().includes(term.toLowerCase()));
   return <section className="ll-guide" aria-label="Viết tiếp câu chuyện">
     <p className="eyebrow">LIVING STORIES · CREATIVE WRITING</p><h2>Viết tiếp câu chuyện</h2>
     <p>{en?"Imagine what happens next. Continue the fictional story in your own words.":"想一想接下来会发生什么，用自己的话继续写故事。"}</p><p className="ll-note">Tình huống hư cấu để luyện viết; không thay đổi sự thật trong bài kiến thức.</p>
     <blockquote>{track.story.map(l=>l.text).join(" ")}<p><strong>{en?"The next day, something unexpected happened...":"第二天，发生了一件意想不到的事..."}</strong></p></blockquote>
-    <label>Hướng phát triển<select className="ll-select" value={direction} onChange={e=>setDirection(e.target.value)}><option value="choice">Nhân vật đưa ra lựa chọn</option><option value="challenge">Một thử thách bất ngờ</option><option value="own">Tự sáng tạo</option></select></label>
-    <details><summary>Từ và cụm từ gợi ý ({Math.min(track.keywords.length,8)})</summary>{track.keywords.slice(0,8).map(k=><p key={k.term}><strong>{k.term}</strong> — {k.meaning}<br/><small>{k.example}</small></p>)}</details>
-    <details><summary>Cấu trúc và câu mở đầu</summary>{track.phrases.slice(0,3).map(p=><p key={p.term}><strong>{p.term}</strong> — {p.explanation}</p>)}{starters.map(s=><button type="button" key={s} className="ll-chip" onClick={()=>{setDraft(v=>(v+(v?"\n":"")+s).slice(0,12000));setCopied("");}}>{s} +</button>)}</details>
-    <label style={{display:"block",marginBlock:12}}>Bản viết của bạn<textarea className="ll-select" style={{display:"block",width:"100%",minHeight:180,resize:"vertical"}} value={draft} maxLength={12000} onChange={e=>{setDraft(e.target.value);setCopied("");}} placeholder={starters[0]}/></label>
+    <label>Hướng phát triển<select className="ll-select" value={direction} onChange={e=>setDirection(e.target.value)}><option value="choice">Nhân vật đưa ra lựa chọn</option><option value="challenge">Một thử thách bất ngờ</option><option value="partner">Hợp tác / gặp nhân vật mới</option><option value="emotion">Cảm xúc và nội tâm</option><option value="own">Tự sáng tạo</option></select></label>
+    <section style={{border:"1px solid #64748b",borderRadius:12,padding:12,marginBlock:12}} aria-label="Trợ lý từ vựng">
+      <h3>Contextual Vocabulary Assistant</h3><p className="ll-note">Gợi ý biên soạn sẵn theo hướng viết và chủ đề; không phải AI tạo trực tiếp. Chọn mức hỗ trợ khi cần.</p>
+      <label>Mức hỗ trợ<select className="ll-select" value={hintMode} onChange={e=>setHintMode(e.target.value)}><option value="context">Gợi ý theo nhánh và chủ đề</option><option value="review">Ôn từ trong bài</option><option value="off">Tự viết không gợi ý</option></select></label>
+      {hintMode==="context"&&<div>{hints.map(h=><details key={h.term} style={{paddingBlock:8,borderBottom:"1px solid #64748b55"}}><summary><strong>{h.term}</strong> — {h.vi} <small>· {h.group}{draft.toLowerCase().includes(h.term.toLowerCase())?" · Đã gặp trong bản viết":""}</small></summary><p>{h.example}</p><button type="button" className="ll-chip" onClick={()=>{setDraft(v=>(v+(v?" ":"")+h.term).slice(0,12000));setCopied("");}}>Thêm cụm vào cuối bản nháp +</button></details>)}</div>}
+      {hintMode==="review"&&<div>{track.keywords.slice(0,8).map(k=><details key={k.term}><summary><strong>{k.term}</strong> — {k.meaning}</summary><p>{k.explanation}</p><p>{k.example}</p></details>)}</div>}
+    </section>
+    {hintMode!=="off"&&<details><summary>Cấu trúc và câu mở đầu</summary>{track.phrases.slice(0,3).map(p=><p key={p.term}><strong>{p.term}</strong> — {p.explanation}</p>)}{branchStarters.map(s=><button type="button" key={s} className="ll-chip" onClick={()=>{setDraft(v=>(v+(v?"\n":"")+s).slice(0,12000));setCopied("");}}>{s} +</button>)}</details>}
+    <label style={{display:"block",marginBlock:12}}>Bản viết của bạn<textarea className="ll-select" style={{display:"block",width:"100%",minHeight:180,resize:"vertical"}} value={draft} maxLength={12000} onChange={e=>{setDraft(e.target.value);setCopied("");}} placeholder={hintMode==="off"?"":branchStarters[0]}/></label>
     <p className="ll-note">{count} {en?"từ · mục tiêu 100–200":"chữ Hán · mục tiêu 30–60"} · {found.length} cụm được nhận diện theo mặt chữ, chưa xác minh dùng đúng.</p>
     <p className="ll-note">{ready?"Bản nháp lưu trên thiết bị nếu trình duyệt cho phép.":"Đang tải bản nháp."}</p>
     <button type="button" className="button button--ghost" disabled={!draft.trim()} onClick={async()=>{try{await navigator.clipboard.writeText("Nhận xét bài viết tiếp truyện, chỉ ra lỗi và gợi ý tự sửa, không viết hộ. Bối cảnh: "+track.story.map(l=>l.text).join(" ")+"\nBài viết: "+draft);setCopied("Đã sao chép");}catch{setCopied("Không sao chép được. Hãy chọn và sao chép bản viết thủ công.");}}}>Sao chép bài và yêu cầu nhận xét AI</button>
