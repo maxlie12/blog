@@ -75,6 +75,52 @@ export function ReadExplore() {
   </div>;
 }
 
+function GlossedLine({line, keywords, lang, showVi}: {line: ExploreLine; keywords: ExploreLesson["tracks"]["en"]["keywords"]; lang: ExploreLanguage; showVi: boolean}) {
+  const [active,setActive]=useState("");
+  const [hover,setHover]=useState("");
+  const [translated,setTranslated]=useState(false);
+  const terms=[...keywords].filter(k=>k.term.trim()).sort((a,b)=>b.term.length-a.term.length);
+  const escaped=terms.map(k=>k.term.replace(/[.*+?^${}()|[\]\\]/g,"\\function ExploreReader("));
+  const parts=escaped.length?line.text.split(new RegExp("("+escaped.join("|")+")","gi")):[line.text];
+  const current=terms.find(k=>k.term.toLowerCase()===(hover||active).toLowerCase());
+  return <div>
+    <p lang={lang==="zh"?"zh-Hans":"en"} style={{fontSize:19,lineHeight:1.85,overflowWrap:"anywhere"}}>
+      {parts.map((part,i)=>{const word=terms.find(k=>k.term.toLowerCase()===part.toLowerCase());return word?<button key={i} type="button" aria-expanded={active===word.term} onMouseEnter={()=>setHover(word.term)} onMouseLeave={()=>setHover("")} onFocus={()=>setHover(word.term)} onBlur={()=>setHover("")} onClick={()=>setActive(v=>v===word.term?"":word.term)} style={{display:"inline",font:"inherit",color:"inherit",background:"transparent",border:0,padding:0,textDecoration:"underline dotted",textUnderlineOffset:4,cursor:"pointer"}}>{part}</button>:<span key={i}>{part}</span>;})}
+    </p>
+    {current&&<div role="status" style={{border:"1px solid #a99c83",borderRadius:8,padding:10,marginBlock:8,fontSize:14}}><strong>{current.term} · {current.meaning}</strong><p>{current.explanation}</p><p>{current.example} — {current.exampleVi}</p></div>}
+    <button type="button" className="ll-chip" aria-expanded={translated||showVi} onClick={()=>setTranslated(v=>!v)}>{translated?"Ẩn nghĩa":"Dịch đoạn / câu"}</button>
+    {(translated||showVi)&&<p style={{fontSize:15,lineHeight:1.7}}>{line.vi}</p>}
+  </div>;
+}
+
+function StoryWorkshop({lesson,lang}: {lesson:ExploreLesson;lang:ExploreLanguage}) {
+  const track=lesson.tracks[lang];
+  const storageKey="explore-draft-v1:"+lesson.id+":"+lang;
+  const [draft,setDraft]=useState("");
+  const [direction,setDirection]=useState("choice");
+  const [ready,setReady]=useState(false);
+  const [copied,setCopied]=useState("");
+  useEffect(()=>{const timer=window.setTimeout(()=>{try{const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");if(typeof saved.draft==="string")setDraft(saved.draft);if(["choice","challenge","own"].includes(saved.direction))setDirection(saved.direction);}catch{/* optional */}setReady(true);},0);return()=>window.clearTimeout(timer);},[storageKey]);
+  useEffect(()=>{if(ready)try{localStorage.setItem(storageKey,JSON.stringify({draft,direction}));}catch{/* optional */}},[draft,direction,ready,storageKey]);
+  const en=lang==="en";
+  const starters=en?(direction==="challenge"?["However, something unexpected happened...","Despite the difficulties, ..."]:direction==="own"?["Meanwhile, ...","What nobody expected was..."]:["After thinking for a moment, ...","Instead of giving up, ..."]):(direction==="challenge"?["可是，...","虽然...，但是..."]:direction==="own"?["突然，...","没想到..."]:["后来，...","他决定..."]);
+  const count=en?(draft.trim()?draft.trim().split(/\s+/).length:0):Array.from(draft).filter(ch=>/\p{Script=Han}/u.test(ch)).length;
+  const found=track.keywords.filter(k=>draft.toLowerCase().includes(k.term.toLowerCase()));
+  return <section className="ll-guide" aria-label="Viết tiếp câu chuyện">
+    <p className="eyebrow">LIVING STORIES · CREATIVE WRITING</p><h2>Viết tiếp câu chuyện</h2>
+    <p>{en?"Imagine what happens next. Continue the fictional story in your own words.":"想一想接下来会发生什么，用自己的话继续写故事。"}</p><p className="ll-note">Tình huống hư cấu để luyện viết; không thay đổi sự thật trong bài kiến thức.</p>
+    <blockquote>{track.story.map(l=>l.text).join(" ")}<p><strong>{en?"The next day, something unexpected happened...":"第二天，发生了一件意想不到的事..."}</strong></p></blockquote>
+    <label>Hướng phát triển<select className="ll-select" value={direction} onChange={e=>setDirection(e.target.value)}><option value="choice">Nhân vật đưa ra lựa chọn</option><option value="challenge">Một thử thách bất ngờ</option><option value="own">Tự sáng tạo</option></select></label>
+    <details><summary>Từ và cụm từ gợi ý ({Math.min(track.keywords.length,8)})</summary>{track.keywords.slice(0,8).map(k=><p key={k.term}><strong>{k.term}</strong> — {k.meaning}<br/><small>{k.example}</small></p>)}</details>
+    <details><summary>Cấu trúc và câu mở đầu</summary>{track.phrases.slice(0,3).map(p=><p key={p.term}><strong>{p.term}</strong> — {p.explanation}</p>)}{starters.map(s=><button type="button" key={s} className="ll-chip" onClick={()=>{setDraft(v=>(v+(v?"\n":"")+s).slice(0,12000));setCopied("");}}>{s} +</button>)}</details>
+    <label style={{display:"block",marginBlock:12}}>Bản viết của bạn<textarea className="ll-select" style={{display:"block",width:"100%",minHeight:180,resize:"vertical"}} value={draft} maxLength={12000} onChange={e=>{setDraft(e.target.value);setCopied("");}} placeholder={starters[0]}/></label>
+    <p className="ll-note">{count} {en?"từ · mục tiêu 100–200":"chữ Hán · mục tiêu 30–60"} · {found.length} cụm được nhận diện theo mặt chữ, chưa xác minh dùng đúng.</p>
+    <p className="ll-note">{ready?"Bản nháp lưu trên thiết bị nếu trình duyệt cho phép.":"Đang tải bản nháp."}</p>
+    <button type="button" className="button button--ghost" disabled={!draft.trim()} onClick={async()=>{try{await navigator.clipboard.writeText("Nhận xét bài viết tiếp truyện, chỉ ra lỗi và gợi ý tự sửa, không viết hộ. Bối cảnh: "+track.story.map(l=>l.text).join(" ")+"\nBài viết: "+draft);setCopied("Đã sao chép");}catch{setCopied("Không sao chép được. Hãy chọn và sao chép bản viết thủ công.");}}}>Sao chép bài và yêu cầu nhận xét AI</button>
+    <p role="status">{copied}</p><p className="ll-note">Dán nội dung vào trợ lý AI để nhận phản hồi. Chưa chấm tự động trong ứng dụng.</p>
+  </section>;
+}
+
 function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>void;onNext:()=>void}) {
   const [lang, setLang] = useState<ExploreLanguage>("en");
   const [mode, setMode] = useState<ExploreMode>("reading");
@@ -128,6 +174,12 @@ function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>v
   const prepared = custom ? undefined : assetFor();
   const track = lesson.tracks[lang];
   const lines: ExploreLine[] = track[mode];
+  const [paged,setPaged]=useState(false);
+  const [position,setPosition]=useState(0);
+  const positionKey="explore-position-v1:"+lesson.id+":"+lang+":"+mode;
+  useEffect(()=>{const timer=window.setTimeout(()=>{try{const saved=JSON.parse(localStorage.getItem(positionKey)||"{}");setPosition(Number.isInteger(saved.position)?Math.max(0,Math.min(lines.length-1,saved.position)):0);setPaged(saved.paged===true);}catch{setPosition(0);setPaged(false);}},0);return()=>window.clearTimeout(timer);},[positionKey,lines.length]);
+  function movePosition(index:number,byPage:boolean){setPosition(index);setPaged(byPage);try{localStorage.setItem(positionKey,JSON.stringify({position:index,paged:byPage}));}catch{/* optional */}}
+  const visibleLines=lines.map((line,i)=>({line,i})).filter(item=>!paged||item.i===Math.min(position,lines.length-1));
 
   useEffect(() => () => { playbackId.current += 1; stopSpeech(); audioRef.current?.pause(); }, []);
   function stop() { playbackId.current += 1; stopSpeech(); audioRef.current?.pause(); audioRef.current = null; setStatus(""); }
@@ -264,15 +316,16 @@ function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>v
             <button type="button" className="button button--ghost" style={touch} aria-pressed={showVi} onClick={() => setShowVi(v => !v)}>{showVi ? "Ẩn nghĩa" : "Hiện nghĩa tiếng Việt"}</button>
             {lang === "zh" && <button type="button" className="button button--ghost" style={touch} aria-pressed={showPinyin} onClick={() => setShowPinyin(v => !v)}>{showPinyin ? "Ẩn Pinyin" : "Hiện Pinyin"}</button>}
           </div>
+          <div className="ll-actions"><button type="button" className="ll-chip" aria-pressed={paged} onClick={()=>movePosition(position,!paged)}>{paged?"Xem toàn bài":"Đọc từng đoạn"}</button>{paged&&<><button type="button" className="ll-chip" disabled={position<=0} onClick={()=>movePosition(position-1,true)}>← Trước</button><span>Đoạn {Math.min(position+1,lines.length)}/{lines.length}</span><button type="button" className="ll-chip" disabled={position>=lines.length-1} onClick={()=>movePosition(position+1,true)}>Tiếp →</button></>}</div>
           {mode === "reading" ? <article className={styles.paper} style={paper} aria-label="Trang sách">
             <p style={{fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "#765a3c"}}>Max Learning · Chapter {String(lesson.day).padStart(2,"0")}</p>
             <h2 lang={lang === "zh" ? "zh-Hans" : "en"} style={{fontFamily: "Georgia, serif", fontSize: "clamp(25px, 5vw, 38px)", lineHeight: 1.2, marginBlock: 16}}>{track.title}</h2>
             {lesson.id===EXPLORE_DEMO.id?<TeaIllustration/>:<div className={styles.scene} role="img" aria-label={lesson.setting}>{lesson.icon}</div>}
             <p style={{fontSize: 12, marginBlock: 12, color: "#765a3c"}}>Minh họa gốc · Max Learning</p>
-            {lines.map((line, i) => <div key={i} style={{marginBlock: 20}}>
-              <p lang={lang === "zh" ? "zh-Hans" : "en"} style={{fontFamily: lang === "en" ? "Georgia, serif" : "serif", fontSize: 19, lineHeight: 1.85, textIndent: lang === "en" ? "1em" : "0"}}>{line.text}</p>
+            {visibleLines.map(({line,i}) => <div key={lang+mode+i} style={{marginBlock: 20}}>
+              <GlossedLine line={line} keywords={track.keywords} lang={lang} showVi={showVi}/>
               {lang === "zh" && showPinyin && <p style={{color: "#765a3c", lineHeight: 1.7}}>{line.pinyin}</p>}
-              {showVi && <p style={{fontSize: 15, color: "#5f5140", lineHeight: 1.7}}>{line.vi}</p>}
+
             </div>)}
             <footer style={{borderTop: "1px solid #d9c6a6", paddingTop: 16, fontSize: 14, lineHeight: 1.6}}>
               <strong>Nguồn &amp; tham khảo</strong><p>{lesson.source}</p>
@@ -282,11 +335,11 @@ function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>v
           </article> : <>
             {mode === "dialogue" && <div className={styles.cast} aria-label="Nhân vật hội thoại">{track.characters.map(person => <div key={person.name} className={styles.person}><strong>{person.name}</strong><small>{person.role} · {person.gender === "female" ? "Nữ" : "Nam"} · {person.age} tuổi</small></div>)}<p className="ll-note">Giọng chọn theo vai trò và giới tính nhân vật; tuổi là thông tin hư cấu, không phải tuổi của diễn viên đọc. MP3 Kokoro nếu đã tạo, nếu không dùng giọng thiết bị.</p></div>}
             {mode === "story" && <figure style={{margin: "16px 0"}}>{lesson.id===EXPLORE_DEMO.id?<TeaIllustration story/>:<div className={styles.scene} role="img" aria-label={lesson.setting}>{lesson.icon}</div>}<figcaption className="ll-note">Bối cảnh: {lesson.setting}</figcaption></figure>}
-            {lines.map((line, i) => <div key={i} style={mode === "dialogue" ? {border: "1px solid #b7a78d", borderRadius: 14, padding: 14, margin: "12px 0", marginLeft: i % 2 ? "8%" : 0, marginRight: i % 2 ? 0 : "8%", overflowWrap: "anywhere"} : {marginBlock: 16}}>
+            {visibleLines.map(({line,i}) => <div key={lang+mode+i} style={mode === "dialogue" ? {border: "1px solid #b7a78d", borderRadius: 14, padding: 14, margin: "12px 0", marginLeft: i % 2 ? "8%" : 0, marginRight: i % 2 ? 0 : "8%", overflowWrap: "anywhere"} : {marginBlock: 16}}>
               {line.speaker && <strong>{line.speaker}</strong>}
-              <p lang={lang === "zh" ? "zh-Hans" : "en"} className="text-lg leading-relaxed">{line.text}</p>
+              <GlossedLine line={line} keywords={track.keywords} lang={lang} showVi={showVi}/>
               {lang === "zh" && showPinyin && <p>{line.pinyin}</p>}
-              {showVi && <p className="ll-note">{line.vi}</p>}
+
               {mode === "dialogue" && <button type="button" className="button button--ghost" style={touch} disabled={!supported && !assetFor(i)} onClick={() => play([line], i)}>{assetFor(i) ? "Kokoro · câu " : "Giọng thiết bị · câu "}{i + 1}</button>}
             </div>)}
             {mode === "dialogue" && <section aria-label="Từ khóa hội thoại" style={{marginTop: 24}}>
@@ -311,6 +364,7 @@ function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>v
         {model && <p lang={lang === "zh" ? "zh-Hans" : "en"} className="text-lg leading-relaxed">{track.model}</p>}
         <p className="ll-note">Tự luyện, không ghi âm, không lưu câu trả lời và không chấm điểm tự động.</p>
       </section>
+      <StoryWorkshop key={lesson.id+":"+lang} lesson={lesson} lang={lang}/>
       <section className="ll-guide">
         <h2>Nghe ngoài đời</h2>
         <p>Tìm bài cùng chủ đề, có phụ đề và vừa sức. Kết quả tìm kiếm chưa được tuyển chọn.</p>
