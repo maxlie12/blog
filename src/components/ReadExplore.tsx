@@ -80,7 +80,7 @@ function GlossedLine({line, keywords, lang, showVi}: {line: ExploreLine; keyword
   const [hover,setHover]=useState("");
   const [translated,setTranslated]=useState(false);
   const terms=[...keywords].filter(k=>k.term.trim()).sort((a,b)=>b.term.length-a.term.length);
-  const escaped=terms.map(k=>k.term.replace(/[.*+?^${}()|[\]\\]/g,"\\function ExploreReader("));
+  const escaped=terms.map(k=>k.term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
   const parts=escaped.length?line.text.split(new RegExp("("+escaped.join("|")+")","gi")):[line.text];
   const current=terms.find(k=>k.term.toLowerCase()===(hover||active).toLowerCase());
   return <div>
