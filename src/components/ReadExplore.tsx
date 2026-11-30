@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { RatePicker, stopSpeech, useSpeechSupported, useAccent } from "@/components/listening/labShared";
-import { ACCENTS, saveAccent, pickVoices, readAccent, readVoiceName, voiceQuality } from "@/lib/englishVoice";
+import { ACCENTS, saveAccent, pickVoices, readVoiceName, voiceQuality } from "@/lib/englishVoice";
 import { EXPLORE_DEMO, assignExploreVoices, type ExploreLanguage, type ExploreMode, type ExploreLine } from "@/lib/readExplore";
 
 import styles from "./ReadExplore.module.css";
@@ -91,7 +91,41 @@ function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>v
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const plan = exploreAudioPlan(locale, mode);
   const assetFor = (index?: number) => lesson.id === EXPLORE_DEMO.id ? resolveExploreAudio(exploreAudioPlan(locale, mode, index), manifest) : undefined;
-  const prepared = assetFor();
+  const [voiceChoices, setVoiceChoices] = useState<Record<string, string>>({});
+  const [deviceVoices, setDeviceVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [voicePrefsLoaded, setVoicePrefsLoaded] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try { const stored: unknown = JSON.parse(localStorage.getItem("explore-voices-v1") || "{}");
+        if (stored && typeof stored === "object" && !Array.isArray(stored)) setVoiceChoices(Object.fromEntries(Object.entries(stored).filter(([, value]) => typeof value === "string")));
+      } catch { /* storage optional */ }
+      setVoicePrefsLoaded(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    if (!supported) return;
+    const synth = window.speechSynthesis;
+    const refresh = () => setDeviceVoices(synth.getVoices());
+    const timer = window.setTimeout(refresh, 0);
+    synth.addEventListener("voiceschanged", refresh);
+    return () => { window.clearTimeout(timer); synth.removeEventListener("voiceschanged", refresh); };
+  }, [supported]);
+  useEffect(() => {
+    if (voicePrefsLoaded) try { localStorage.setItem("explore-voices-v1", JSON.stringify(voiceChoices)); } catch { /* storage optional */ }
+  }, [voiceChoices, voicePrefsLoaded]);
+  const voiceKey = (speaker: string) => JSON.stringify([lesson.id, locale, mode, speaker]);
+  const availableVoices = (all: SpeechSynthesisVoice[]) => {
+    const normalize = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace(/_/g, "-");
+    const list = lang === "en"
+      ? pickVoices(all, accent, readVoiceName(accent)).filter(v => normalize(v) === accent.toLowerCase())
+      : all.filter(v => /^(zh-cn|zh-hans|cmn)(-|$)/.test(normalize(v)) && voiceQuality(v) >= 0).sort((a,b) => voiceQuality(a)-voiceQuality(b));
+    return [...new Map(list.map(v => [v.voiceURI, v])).values()];
+  };
+  const candidates = availableVoices(deviceVoices);
+  const activeSpeakers = mode === "dialogue" ? lesson.tracks[lang].characters.map(p => p.name) : ["narrator"];
+  const custom = activeSpeakers.some(s => candidates.some(v => v.voiceURI === voiceChoices[voiceKey(s)]));
+  const prepared = custom ? undefined : assetFor();
   const track = lesson.tracks[lang];
   const lines: ExploreLine[] = track[mode];
 
@@ -100,7 +134,7 @@ function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>v
   function play(selection: ExploreLine[] = lines, lineIndex?: number, deviceOnly = false) {
     stop();
     const current = playbackId.current;
-    const asset = deviceOnly ? undefined : assetFor(lineIndex);
+    const asset = deviceOnly || custom ? undefined : assetFor(lineIndex);
     if (asset) {
       const audio = new Audio(asset.file);
       audioRef.current = audio;
@@ -117,21 +151,18 @@ function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>v
     }
     if (!supported) { setStatus("Trình duyệt không hỗ trợ đọc văn bản."); return; }
     const synth = window.speechSynthesis;
-    const deviceAccent = readAccent();
-    const all = synth.getVoices();
-    const normalize = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace(/_/g, "-");
-    const voices = lang === "en"
-      ? pickVoices(all, deviceAccent, readVoiceName(deviceAccent)).filter(v => normalize(v) === deviceAccent.toLowerCase())
-      : all.filter(v => /^(zh-cn|zh-hans|cmn)(-|$)/.test(normalize(v)) && voiceQuality(v) >= 0).sort((a, b) => voiceQuality(a) - voiceQuality(b));
+    const voices = availableVoices(synth.getVoices());
     if (!voices.length) {
       setStatus("Chưa có giọng phù hợp. Hãy thêm giọng trong cài đặt thiết bị, tải lại hoặc thử lại khi giọng đã nạp.");
       return;
     }
-    const narrator = mode === "story" ? (voices.find(v => v.voiceURI !== voices[0].voiceURI && voiceQuality(v) <= voiceQuality(voices[0])) ?? voices[0]) : voices[0];
+    const automaticNarrator = mode === "story" ? (voices.find(v => v.voiceURI !== voices[0].voiceURI && voiceQuality(v) <= voiceQuality(voices[0])) ?? voices[0]) : voices[0];
+    const narrator = voices.find(v => v.voiceURI === voiceChoices[voiceKey("narrator")]) ?? automaticNarrator;
     const cast = mode === "dialogue" ? track.characters : [];
     const assignments = assignExploreVoices(cast, voices);
+    for (const person of cast) { const chosen = voices.find(v => v.voiceURI === voiceChoices[voiceKey(person.name)]); if (chosen) assignments.set(person.name, chosen); }
     const distinctCount = new Set([...assignments.values()].map(voice => voice.voiceURI || voice.name)).size;
-    const castNote = cast.length ? (distinctCount < cast.length ? "Thiết bị chỉ có một giọng phù hợp; phân biệt nhân vật bằng nhịp và cao độ." : cast.map(person => person.name + ": " + assignments.get(person.name)?.name).join(" · ")) : "";
+    const castNote = cast.length ? (distinctCount < cast.length ? "Các nhân vật đang dùng chung giọng; phân biệt bằng cao độ." : cast.map(person => person.name + ": " + assignments.get(person.name)?.name).join(" · ")) : "";
     setStatus("Đang nghe giọng thiết bị… " + (castNote || narrator.name));
     selection.forEach((line, i) => {
       const utterance = new SpeechSynthesisUtterance(line.text);
@@ -194,9 +225,32 @@ function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>v
             <div><strong>{exploreVoiceName(plan.segments[0].voice)}</strong><small>{plan.segments[0].voice} · {mode === "reading" ? "Đọc sách" : "Kể chuyện"}</small></div>
             <button type="button" className="ll-chip" onClick={() => play()}>Nghe Kokoro</button>
           </div>)}
-          <p className="ll-note">{prepared?"Các MP3 có voice cố định; đổi accent chuyển đúng bộ MP3.":"Bài mới chưa có MP3 Kokoro. Giọng thiết bị chỉ là phương án dự phòng."}</p>
+          <details open={!prepared}>
+            <summary><strong>Voice Studio · Chọn giọng từng nhân vật</strong></summary>
+            <p className="ll-note">Tự động ưu tiên giọng phù hợp. Chọn thủ công sẽ dùng giọng thiết bị thay cho MP3 Kokoro cố định. Tuổi là thông tin nhân vật, không phải tuổi giọng đã xác minh.</p>
+            {activeSpeakers.map(speaker => {
+              const person = track.characters.find(p => p.name === speaker);
+              const index = mode === "dialogue" ? lines.findIndex(line => line.speaker === speaker) : 0;
+              const automatic = mode === "dialogue" ? assignExploreVoices(track.characters, candidates).get(speaker) : mode === "story" ? (candidates.find(v => v.voiceURI !== candidates[0]?.voiceURI && voiceQuality(v) <= voiceQuality(candidates[0])) ?? candidates[0]) : candidates[0];
+              const key = voiceKey(speaker);
+              return <div className={styles.voiceRow} key={key} style={{flexWrap:"wrap"}}>
+                <label style={{flex:"1 1 200px",minWidth:0}}><strong>{person ? person.name + " · " + person.age + " tuổi" : "Người dẫn chuyện"}</strong>
+                  {person && <small>{person.role} · {person.gender === "female" ? "Nữ" : "Nam"}</small>}
+                  <select className="ll-select" style={{width:"100%",minHeight:44}} value={voiceChoices[key] ?? ""} onChange={e => { stop(); const value = e.target.value; setVoiceChoices(old => ({...old,[key]:value})); }}>
+                    <option value="">Tự động{automatic ? " · " + automatic.name : ""}</option>
+                    {candidates.map(v => <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}
+                    {voiceChoices[key] && !candidates.some(v => v.voiceURI === voiceChoices[key]) && <option value={voiceChoices[key]} disabled>Giọng đã lưu không có trên thiết bị</option>}
+                  </select>
+                </label>
+                <button type="button" className="ll-chip" style={touch} disabled={!candidates.length || index < 0} onClick={() => play([lines[index]], undefined, true)}>Nghe thử giọng thiết bị</button>
+              </div>;
+            })}
+            <button type="button" className="button button--ghost" style={touch} onClick={() => { stop(); setVoiceChoices(old => { const next = {...old}; activeSpeakers.forEach(s => delete next[voiceKey(s)]); return next; }); }}>Đặt lại tự động</button>
+            {!candidates.length && <p className="ll-note">Chưa có giọng đúng ngôn ngữ trên thiết bị.</p>}
+          </details>
+          <p className="ll-note">{prepared?"Các MP3 có voice cố định; đổi accent chuyển đúng bộ MP3.":"Đang dùng giọng thiết bị; chọn tự động để trở về MP3 nếu bài có sẵn."}</p>
         </section>
-        <p className="ll-note">{prepared ? "Kokoro · MP3 tạo trước; nghe lại không gọi API." : "Chưa tạo được MP3 Kokoro cho phần này; dùng giọng thiết bị (không phải Kokoro)."} {mode === "reading" ? "Nhịp đọc rõ ràng." : mode === "story" ? "Nhịp kể tự nhiên." : "Hai nhân vật, giọng nhất quán."} {lang === "zh" && "Tiếng Trung sơ cấp đọc chậm hơn một chút."}</p>
+        <p className="ll-note">{prepared ? "Kokoro · MP3 tạo trước; nghe lại không gọi API." : "Đang dùng giọng thiết bị (không phải Kokoro)."} {mode === "reading" ? "Nhịp đọc rõ ràng." : mode === "story" ? "Nhịp kể tự nhiên." : "Hai nhân vật, giọng nhất quán."} {lang === "zh" && "Tiếng Trung sơ cấp đọc chậm hơn một chút."}</p>
         <RatePicker rate={rate} onRate={value => { stop(); setRate(value); }} />
         <div className="ll-actions">
           <button type="button" className="button button--primary" style={touch} onClick={() => play()} disabled={!supported && !prepared}>{prepared ? "Nghe Kokoro · cả bài" : "Nghe giọng thiết bị"}</button>
