@@ -1,0 +1,268 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { RatePicker, stopSpeech, useSpeechSupported, useAccent } from "@/components/listening/labShared";
+import { ACCENTS, saveAccent, pickVoices, readAccent, readVoiceName, voiceQuality } from "@/lib/englishVoice";
+import { EXPLORE_DEMO, assignExploreVoices, type ExploreLanguage, type ExploreMode, type ExploreLine } from "@/lib/readExplore";
+
+import styles from "./ReadExplore.module.css";
+import { contextualPace, exploreAudioPlan, resolveExploreAudio, type ExploreLocale } from "@/lib/readExploreAudio";
+import audioManifest from "@/lib/readExploreAudioManifest.json";
+import { parseExploreAudioManifest, exploreVoiceName } from "@/lib/readExploreAudioCatalog";
+import { EXPLORE_LIBRARY, TOPICS, dailyExploreLesson, type ExploreLesson } from "@/lib/exploreLibrary";
+const manifest = parseExploreAudioManifest(audioManifest);
+
+const MODES: { id: ExploreMode; label: string }[] = [
+  { id: "reading", label: "Trang sách" }, { id: "story", label: "Câu chuyện" }, { id: "dialogue", label: "Hội thoại" },
+];
+const touch = { minHeight: 44 };
+const paper = { background: "#fcf6e8", color: "#30291f", border: "1px solid #d9c6a6", borderRadius: 8, boxShadow: "0 6px 20px #33281d20", overflowWrap: "anywhere" as const };
+
+function TeaIllustration({ story = false }: { story?: boolean }) {
+  return <svg viewBox="0 0 640 240" role="img" aria-label={story ? "Minh họa khách và chủ quán trò chuyện bên bàn trà" : "Minh họa ấm trà, chén trà và cành lá"} style={{ width: "100%", height: "auto", display: "block", borderRadius: 8 }}>
+    <rect width="640" height="240" fill="#e8d9bd"/>
+    <circle cx="495" cy="65" r="42" fill="#f7edcf"/>
+    <path d="M0 120 Q110 24 230 120 T450 125 T640 110 V240 H0Z" fill="#a4b398"/>
+    <path d="M0 170 Q170 110 310 170 T640 150 V240 H0Z" fill="#788d77"/>
+    <rect y="174" width="640" height="66" fill="#ac805e"/>
+    {story ? <>
+      <rect x="78" y="30" width="484" height="146" rx="9" fill="#f4e7cf" opacity=".85"/>
+      <path d="M78 60 H562 M320 30 V155" stroke="#b38c65" strokeWidth="5"/>
+      <circle cx="190" cy="92" r="25" fill="#bb855e"/><path d="M144 175 Q148 119 190 119 Q230 119 240 175" fill="#45695a"/>
+      <circle cx="445" cy="92" r="25" fill="#d4a17d"/><path d="M395 175 Q407 119 445 119 Q486 119 494 175" fill="#985d49"/>
+      <ellipse cx="320" cy="177" rx="144" ry="19" fill="#6c4b37"/>
+      <path d="M283 151 H310 L306 169 H287Z M332 151 H359 L355 169 H336Z" fill="#fff4dc"/>
+    </> : <>
+      <ellipse cx="307" cy="189" rx="167" ry="17" fill="#795840" opacity=".45"/>
+      <path d="M224 131 Q200 75 259 69 H330 Q378 80 369 144 Q353 185 295 181 Q236 181 224 131Z" fill="#416858"/>
+      <path d="M366 94 Q427 85 411 127 Q399 150 366 148" fill="none" stroke="#416858" strokeWidth="13"/>
+      <path d="M229 107 L177 80 Q188 134 229 144" fill="#416858"/>
+      <ellipse cx="294" cy="69" rx="48" ry="9" fill="#2e5146"/><circle cx="294" cy="57" r="8" fill="#2e5146"/>
+      <path d="M430 147 H493 L485 180 H438Z" fill="#f9efd7"/><ellipse cx="461" cy="147" rx="31" ry="7" fill="#92734b"/>
+      <path d="M458 131 Q440 115 459 100 M477 129 Q490 113 478 98" fill="none" stroke="#f9efd7" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M85 180 Q119 105 151 51" fill="none" stroke="#385c46" strokeWidth="4"/><path d="M111 135 Q68 116 75 92 Q113 98 111 135 M130 99 Q157 55 184 75 Q170 105 130 99" fill="#466e51"/>
+    </>}
+  </svg>;
+}
+
+export function ReadExplore() {
+  const [selected,setSelected]=useState<ExploreLesson|null>(null);
+  const [topic,setTopic]=useState<(typeof TOPICS)[number]>("Tất cả");
+  const [difficulty,setDifficulty]=useState("all");
+  const [view,setView]=useState<"list"|"gallery">("list");
+  const [date,setDate]=useState("2026-11-29");
+  useEffect(()=>{
+    const update=()=>setDate(new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Ho_Chi_Minh",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()));
+    const timer=window.setTimeout(update,0);
+    const interval=window.setInterval(update,60000);
+    return ()=>{window.clearTimeout(timer);window.clearInterval(interval);};
+  },[]);
+  const today=dailyExploreLesson(date);
+  const filtered=EXPLORE_LIBRARY.filter(item=>(topic==="Tất cả"||item.topic===topic)&&(difficulty==="all"||String(item.difficulty)===difficulty));
+  function open(item:ExploreLesson|null){setSelected(item);window.scrollTo(0,0);}
+  if(selected)return <ExploreReader key={selected.id} lesson={selected} onBack={()=>open(null)} onNext={()=>open(EXPLORE_LIBRARY.find(item=>item.day===selected.day+1)??null)}/>;
+  return <div className={"learning-page "+styles.library}>
+    <header className="section-page__header"><Link href="/learning" className="button button--ghost">← Learning</Link><p className="eyebrow">READ &amp; EXPLORE · THƯ VIỆN</p><h1>Mỗi ngày một trang sách</h1><p>Chuỗi 01 · Cách con người sống cùng nhau. Một chủ đề mỗi ngày, hai ngôn ngữ; học thêm tùy sức.</p></header>
+    <section className={styles.today}><p className="eyebrow">GỢI Ý HÔM NAY · NGÀY {today.day}</p><h2>{today.icon} {today.titleVi}</h2><p>{today.setting}</p><p>{today.bridge}</p><button className="button button--primary" type="button" onClick={()=>open(today)}>Mở bài hôm nay</button><small>Chuỗi thử nghiệm 6 ngày; hết chuỗi giữ bài cuối để ôn. Chưa tự xuất bản bài mới mỗi ngày.</small></section>
+    <section className={styles.librarySection} aria-label="Thư viện bài đọc và câu chuyện">
+      <div className={styles.toolbar}><h2>Thư viện bài đọc &amp; câu chuyện</h2><div className="ll-actions">{(["list","gallery"] as const).map(item=><button type="button" className="ll-chip" key={item} aria-pressed={view===item} onClick={()=>setView(item)}>{item==="list"?"Danh sách":"Gallery"}</button>)}</div></div>
+      <div className={styles.filters}><label>Chủ đề<select className="ll-select" value={topic} onChange={e=>setTopic(e.target.value as typeof topic)}>{TOPICS.map(t=><option key={t}>{t}</option>)}</select></label><label>Độ khó<select className="ll-select" value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="all">Tất cả · dễ → khó</option>{[1,2,3,4,5].map(n=><option value={n} key={n}>Cấp {n}/5</option>)}</select></label></div>
+      <p className="ll-note">{filtered.length} / {EXPLORE_LIBRARY.length} bài · English + 中文 · cấp độ tương đối, không phải chứng nhận CEFR/HSK</p>
+      <div className={view==="gallery"?styles.gallery:styles.lessonList}>{filtered.map(item=><article key={item.id} className={styles.lessonCard}><div aria-hidden="true" className={styles.lessonIcon}>{item.icon}</div><div className={styles.lessonBody}><small>Ngày {item.day} · {item.topic} · Cấp {item.difficulty}/5</small><h3>{item.titleVi}</h3><p>{item.setting}</p><small>{item.reference.title}</small><p>{item.bridge}</p><small>{item.id===EXPLORE_DEMO.id?"Kokoro · MP3":"Giọng thiết bị · chưa có Kokoro"}</small><div className="ll-actions"><button type="button" className="button button--ghost" onClick={()=>open(item)}>Đọc &amp; nghe →</button></div></div></article>)}</div>
+      {!filtered.length&&<p>Không có bài phù hợp. Thử đổi bộ lọc.</p>}
+    </section>
+  </div>;
+}
+
+function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>void;onNext:()=>void}) {
+  const [lang, setLang] = useState<ExploreLanguage>("en");
+  const [mode, setMode] = useState<ExploreMode>("reading");
+  const [showVi, setShowVi] = useState(false);
+  const [showPinyin, setShowPinyin] = useState(true);
+  const [hideText, setHideText] = useState(false);
+  const [rate, setRate] = useState(0.9);
+  const [status, setStatus] = useState("");
+  const [model, setModel] = useState(false);
+  const playbackId = useRef(0);
+  const supported = useSpeechSupported();
+  const accent = useAccent();
+  const locale: ExploreLocale = lang === "zh" ? "zh-CN" : accent;
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const plan = exploreAudioPlan(locale, mode);
+  const assetFor = (index?: number) => lesson.id === EXPLORE_DEMO.id ? resolveExploreAudio(exploreAudioPlan(locale, mode, index), manifest) : undefined;
+  const prepared = assetFor();
+  const track = lesson.tracks[lang];
+  const lines: ExploreLine[] = track[mode];
+
+  useEffect(() => () => { playbackId.current += 1; stopSpeech(); audioRef.current?.pause(); }, []);
+  function stop() { playbackId.current += 1; stopSpeech(); audioRef.current?.pause(); audioRef.current = null; setStatus(""); }
+  function play(selection: ExploreLine[] = lines, lineIndex?: number, deviceOnly = false) {
+    stop();
+    const current = playbackId.current;
+    const asset = deviceOnly ? undefined : assetFor(lineIndex);
+    if (asset) {
+      const audio = new Audio(asset.file);
+      audioRef.current = audio;
+      // Neural assets already encode context-specific pace; the learner's speed is relative to normal.
+      audio.playbackRate = rate / 0.9;
+      setStatus("Đang nghe MP3 Kokoro · " + locale + " · " + [...new Set(exploreAudioPlan(locale, mode, lineIndex).segments.map(segment => exploreVoiceName(segment.voice)))].join(" / "));
+      const failed = () => {
+        if (current === playbackId.current) setStatus("Không tải được MP3. Thử nút Nghe bằng giọng thiết bị.");
+      };
+      audio.onended = () => { if (current === playbackId.current) setStatus("Đã phát xong · Kokoro"); };
+      audio.onerror = failed;
+      void audio.play().catch(failed);
+      return;
+    }
+    if (!supported) { setStatus("Trình duyệt không hỗ trợ đọc văn bản."); return; }
+    const synth = window.speechSynthesis;
+    const deviceAccent = readAccent();
+    const all = synth.getVoices();
+    const normalize = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace(/_/g, "-");
+    const voices = lang === "en"
+      ? pickVoices(all, deviceAccent, readVoiceName(deviceAccent)).filter(v => normalize(v) === deviceAccent.toLowerCase())
+      : all.filter(v => /^(zh-cn|zh-hans|cmn)(-|$)/.test(normalize(v)) && voiceQuality(v) >= 0).sort((a, b) => voiceQuality(a) - voiceQuality(b));
+    if (!voices.length) {
+      setStatus("Chưa có giọng phù hợp. Hãy thêm giọng trong cài đặt thiết bị, tải lại hoặc thử lại khi giọng đã nạp.");
+      return;
+    }
+    const narrator = mode === "story" ? (voices.find(v => v.voiceURI !== voices[0].voiceURI && voiceQuality(v) <= voiceQuality(voices[0])) ?? voices[0]) : voices[0];
+    const cast = mode === "dialogue" ? track.characters : [];
+    const assignments = assignExploreVoices(cast, voices);
+    const distinctCount = new Set([...assignments.values()].map(voice => voice.voiceURI || voice.name)).size;
+    const castNote = cast.length ? (distinctCount < cast.length ? "Thiết bị chỉ có một giọng phù hợp; phân biệt nhân vật bằng nhịp và cao độ." : cast.map(person => person.name + ": " + assignments.get(person.name)?.name).join(" · ")) : "";
+    setStatus("Đang nghe giọng thiết bị… " + (castNote || narrator.name));
+    selection.forEach((line, i) => {
+      const utterance = new SpeechSynthesisUtterance(line.text);
+      const person = cast.find(character => character.name === line.speaker);
+      utterance.voice = (person && assignments.get(person.name)) || narrator;
+      utterance.lang = utterance.voice.lang;
+      utterance.rate = rate / 0.9 * contextualPace(locale, mode);
+      if (person && distinctCount < cast.length) utterance.pitch = person.gender === "female" ? 1.1 : 0.9;
+      utterance.onend = () => { if (current === playbackId.current && i === selection.length - 1) setStatus("Đã phát xong. " + (castNote || narrator.name)); };
+      utterance.onerror = (event) => {
+        if (current === playbackId.current && event.error !== "canceled" && event.error !== "interrupted") {
+          synth.cancel();
+          setStatus("Không phát được giọng đọc. Có thể tiếp tục bằng văn bản.");
+        }
+      };
+      synth.speak(utterance);
+    });
+  }
+  return (
+    <div className={"learning-page " + styles.root}>
+      <header className="section-page__header">
+        <button type="button" className="button button--ghost" style={touch} onClick={onBack}>← Thư viện</button>
+        <p className="eyebrow">READ &amp; EXPLORE · NGÀY {lesson.day} · {lesson.topic}</p>
+        <h1>{lesson.titleVi}</h1>
+        <p>Một chủ đề, hai ngôn ngữ. Đọc một ý tưởng, nghe một câu chuyện rồi tự nói lại.</p>
+        <p><strong>Bối cảnh:</strong> {lesson.setting}</p><p className="ll-note">{lesson.bridge}</p>
+        <small>{lesson.source} Không tính Done, điểm hay streak.</small>
+      </header>
+      <section className="ll-guide" aria-label="Chọn ngôn ngữ và nội dung">
+        <div className="ll-actions" role="group" aria-label="Ngôn ngữ">
+          {(["en", "zh"] as const).map(value => <button key={value} type="button" style={touch}
+            className={lang === value ? "button button--primary" : "button button--ghost"}
+            aria-pressed={lang === value} onClick={() => { stop(); setLang(value); setModel(false); }}>{value === "en" ? "English" : "中文 · Tiếng Trung"}</button>)}
+        </div>
+        <h2 lang={lang === "zh" ? "zh-Hans" : "en"}>{track.title}</h2>
+        <p>{track.level}</p>
+        <div className="ll-actions" role="group" aria-label="Nội dung">
+          {MODES.map(item => <button key={item.id} type="button" style={touch}
+            className={mode === item.id ? "button button--primary" : "button button--ghost"}
+            aria-pressed={mode === item.id} onClick={() => { stop(); setMode(item.id); setHideText(false); }}>{item.label}</button>)}
+        </div>
+        <section className={styles.voicePanel} aria-label="Giọng đọc và nguồn audio">
+          {lang === "en" && <div className="ll-rate" role="group" aria-label="Giọng vùng miền tiếng Anh">
+            <span>Accent</span>
+            {ACCENTS.map(item => <button key={item.id} type="button" className="ll-chip" aria-pressed={accent === item.id} onClick={() => { stop(); saveAccent(item.id); }}>{item.label}</button>)}
+          </div>}
+          <div className="ll-voice"><strong>{prepared ? "Kokoro · AI voice" : "Giọng thiết bị · dự phòng"}</strong><span className="ll-note">{locale}</span></div>
+          {prepared && (mode === "dialogue" ? <div className={styles.voiceList}>
+            {track.characters.map(person => {
+              const index = lines.findIndex(line => line.speaker === person.name);
+              const segment = plan.segments[index];
+              if (!segment) return null;
+              const clip = assetFor(index);
+              return <div key={person.name} className={styles.voiceRow}>
+                <div><strong>{person.name} · {exploreVoiceName(segment.voice)}</strong><small>{segment.voice} · {person.gender === "female" ? "Nữ" : "Nam"}</small></div>
+                <button type="button" className="ll-chip" disabled={!clip} onClick={() => play([lines[index]], index)}>Nghe thử Kokoro</button>
+              </div>;
+            })}
+          </div> : <div className={styles.voiceRow}>
+            <div><strong>{exploreVoiceName(plan.segments[0].voice)}</strong><small>{plan.segments[0].voice} · {mode === "reading" ? "Đọc sách" : "Kể chuyện"}</small></div>
+            <button type="button" className="ll-chip" onClick={() => play()}>Nghe Kokoro</button>
+          </div>)}
+          <p className="ll-note">{prepared?"Các MP3 có voice cố định; đổi accent chuyển đúng bộ MP3.":"Bài mới chưa có MP3 Kokoro. Giọng thiết bị chỉ là phương án dự phòng."}</p>
+        </section>
+        <p className="ll-note">{prepared ? "Kokoro · MP3 tạo trước; nghe lại không gọi API." : "Chưa tạo được MP3 Kokoro cho phần này; dùng giọng thiết bị (không phải Kokoro)."} {mode === "reading" ? "Nhịp đọc rõ ràng." : mode === "story" ? "Nhịp kể tự nhiên." : "Hai nhân vật, giọng nhất quán."} {lang === "zh" && "Tiếng Trung sơ cấp đọc chậm hơn một chút."}</p>
+        <RatePicker rate={rate} onRate={value => { stop(); setRate(value); }} />
+        <div className="ll-actions">
+          <button type="button" className="button button--primary" style={touch} onClick={() => play()} disabled={!supported && !prepared}>{prepared ? "Nghe Kokoro · cả bài" : "Nghe giọng thiết bị"}</button>
+          {prepared && supported && <button type="button" className="button button--ghost" style={touch} onClick={() => play(lines, undefined, true)}>Nghe bằng giọng thiết bị</button>}
+          <button type="button" className="button button--ghost" style={touch} onClick={stop}>Dừng</button>
+          <button type="button" className="button button--ghost" style={touch} aria-pressed={hideText} onClick={() => setHideText(v => !v)}>{hideText ? "Mở văn bản" : "Che văn bản để nghe"}</button>
+        </div>
+        <p className="ll-note" role="status">{status || (prepared ? "Audio tổng hợp Kokoro, không phải bản thu người thật." : supported ? "Giọng tổng hợp của thiết bị, không phải bản thu người thật." : "Thiết bị chưa hỗ trợ giọng đọc; vẫn có thể đọc và tự nói.")}</p>
+        {!hideText && <>
+          <div className="ll-actions">
+            <button type="button" className="button button--ghost" style={touch} aria-pressed={showVi} onClick={() => setShowVi(v => !v)}>{showVi ? "Ẩn nghĩa" : "Hiện nghĩa tiếng Việt"}</button>
+            {lang === "zh" && <button type="button" className="button button--ghost" style={touch} aria-pressed={showPinyin} onClick={() => setShowPinyin(v => !v)}>{showPinyin ? "Ẩn Pinyin" : "Hiện Pinyin"}</button>}
+          </div>
+          {mode === "reading" ? <article className={styles.paper} style={paper} aria-label="Trang sách">
+            <p style={{fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "#765a3c"}}>Max Learning · Chapter {String(lesson.day).padStart(2,"0")}</p>
+            <h2 lang={lang === "zh" ? "zh-Hans" : "en"} style={{fontFamily: "Georgia, serif", fontSize: "clamp(25px, 5vw, 38px)", lineHeight: 1.2, marginBlock: 16}}>{track.title}</h2>
+            {lesson.id===EXPLORE_DEMO.id?<TeaIllustration/>:<div className={styles.scene} role="img" aria-label={lesson.setting}>{lesson.icon}</div>}
+            <p style={{fontSize: 12, marginBlock: 12, color: "#765a3c"}}>Minh họa gốc · Max Learning</p>
+            {lines.map((line, i) => <div key={i} style={{marginBlock: 20}}>
+              <p lang={lang === "zh" ? "zh-Hans" : "en"} style={{fontFamily: lang === "en" ? "Georgia, serif" : "serif", fontSize: 19, lineHeight: 1.85, textIndent: lang === "en" ? "1em" : "0"}}>{line.text}</p>
+              {lang === "zh" && showPinyin && <p style={{color: "#765a3c", lineHeight: 1.7}}>{line.pinyin}</p>}
+              {showVi && <p style={{fontSize: 15, color: "#5f5140", lineHeight: 1.7}}>{line.vi}</p>}
+            </div>)}
+            <footer style={{borderTop: "1px solid #d9c6a6", paddingTop: 16, fontSize: 14, lineHeight: 1.6}}>
+              <strong>Nguồn &amp; tham khảo</strong><p>{lesson.source}</p>
+              <p>{lesson.reference.author} · <a style={{color: "#365d4c", textDecoration: "underline"}} href={lesson.reference.url} target="_blank" rel="noopener noreferrer">{lesson.reference.title} ↗</a></p>
+              <p>{lesson.reference.note}</p><p style={{textAlign: "center"}}>— {String(lesson.day).padStart(2,"0")} —</p>
+            </footer>
+          </article> : <>
+            {mode === "dialogue" && <div className={styles.cast} aria-label="Nhân vật hội thoại">{track.characters.map(person => <div key={person.name} className={styles.person}><strong>{person.name}</strong><small>{person.role} · {person.gender === "female" ? "Nữ" : "Nam"} · {person.age} tuổi</small></div>)}<p className="ll-note">Giọng chọn theo vai trò và giới tính nhân vật; tuổi là thông tin hư cấu, không phải tuổi của diễn viên đọc. MP3 Kokoro nếu đã tạo, nếu không dùng giọng thiết bị.</p></div>}
+            {mode === "story" && <figure style={{margin: "16px 0"}}>{lesson.id===EXPLORE_DEMO.id?<TeaIllustration story/>:<div className={styles.scene} role="img" aria-label={lesson.setting}>{lesson.icon}</div>}<figcaption className="ll-note">Bối cảnh: {lesson.setting}</figcaption></figure>}
+            {lines.map((line, i) => <div key={i} style={mode === "dialogue" ? {border: "1px solid #b7a78d", borderRadius: 14, padding: 14, margin: "12px 0", marginLeft: i % 2 ? "8%" : 0, marginRight: i % 2 ? 0 : "8%", overflowWrap: "anywhere"} : {marginBlock: 16}}>
+              {line.speaker && <strong>{line.speaker}</strong>}
+              <p lang={lang === "zh" ? "zh-Hans" : "en"} className="text-lg leading-relaxed">{line.text}</p>
+              {lang === "zh" && showPinyin && <p>{line.pinyin}</p>}
+              {showVi && <p className="ll-note">{line.vi}</p>}
+              {mode === "dialogue" && <button type="button" className="button button--ghost" style={touch} disabled={!supported && !assetFor(i)} onClick={() => play([line], i)}>{assetFor(i) ? "Kokoro · câu " : "Giọng thiết bị · câu "}{i + 1}</button>}
+            </div>)}
+            {mode === "dialogue" && <section aria-label="Từ khóa hội thoại" style={{marginTop: 24}}>
+              <h3>Keywords &amp; Useful Chunks</h3><p>Mở từng cụm để học nghĩa, cách dùng và ví dụ mới.</p>
+              {track.keywords.map(item => <details key={item.term} style={{borderBottom: "1px solid #b7a78d", paddingBlock: 8}}>
+                <summary style={{...touch, paddingBlock: 10, cursor: "pointer"}}><strong>{item.term}</strong> {"pinyin" in item && <span> · {item.pinyin}</span>} — {item.meaning}</summary>
+                <p>{item.explanation}</p><p lang={lang === "zh" ? "zh-Hans" : "en"}>{item.example}</p><p className="ll-note">{item.exampleVi}</p>
+              </details>)}
+            </section>}
+          </>}
+        </>}
+      </section>
+      <section className="ll-guide">
+        <h2>Vì sao nói như vậy?</h2>
+        {track.phrases.map(phrase => <details key={phrase.term}><summary style={{...touch, paddingBlock: 10}}>{phrase.term}</summary><p>{phrase.explanation}</p></details>)}
+      </section>
+      <section className="ll-guide">
+        <h2>Đến lượt bạn</h2>
+        <p>{track.prompt}</p>
+        <p>Hãy trả lời thành tiếng trước khi mở mẫu. So sánh ý, cách nói và thử lại một lần.</p>
+        <button type="button" className="button button--primary" style={touch} aria-expanded={model} onClick={() => setModel(v => !v)}>{model ? "Ẩn mẫu" : "Mở câu trả lời mẫu"}</button>
+        {model && <p lang={lang === "zh" ? "zh-Hans" : "en"} className="text-lg leading-relaxed">{track.model}</p>}
+        <p className="ll-note">Tự luyện, không ghi âm, không lưu câu trả lời và không chấm điểm tự động.</p>
+      </section>
+      <section className="ll-guide">
+        <h2>Nghe ngoài đời</h2>
+        <p>Tìm bài cùng chủ đề, có phụ đề và vừa sức. Kết quả tìm kiếm chưa được tuyển chọn.</p>
+        <a className="button button--ghost" style={touch} href={"https://www.youtube.com/results?search_query=" + encodeURIComponent(track.search)} target="_blank" rel="noopener noreferrer">Tìm bài nghe trên YouTube ↗</a>
+      </section>
+      <div className="ll-actions"><button type="button" className="button button--ghost" onClick={onBack}>Về thư viện</button>{lesson.day<EXPLORE_LIBRARY.length&&<button type="button" className="button button--primary" onClick={onNext}>Bài tiếp theo →</button>}</div>
+    </div>
+  );
+}

@@ -1,0 +1,77 @@
+name: Render Kokoro pilot audio
+on:
+  push:
+    branches: [codex/learning-read-explore]
+    paths:
+      - 'scripts/render-kokoro-audio.py'
+      - 'scripts/export-kokoro-plan.mts'
+      - 'src/lib/readExploreAudio.ts'
+      - 'src/lib/readExplore.ts'
+      - '.github/workflows/explore-kokoro-pilot.yml'
+permissions:
+  contents: read
+concurrency:
+  group: explore-kokoro-pilot
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU synthesis dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'kokoro==0.9.4' 'misaki[zh]>=0.9.4,<0.10' soundfile
+      - name: Generate fixed pilot clips
+        run: |
+          node --experimental-strip-types scripts/export-kokoro-plan.mts > /tmp/kokoro-plan.json
+          python scripts/render-kokoro-audio.py --plan /tmp/kokoro-plan.json
+          node --experimental-strip-types --test src/lib/readExploreAudio.test.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kokoro-pilot
+          path: |
+            public/learning-audio/tea-welcome-v1/*.mp3
+            src/lib/readExploreAudioManifest.json
+          if-no-files-found: error
+          retention-days: 3
+  publish-preview-branch:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.ref == 'refs/heads/codex/learning-read-explore'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: kokoro-pilot
+          path: /tmp/kokoro-pilot
+      - name: Commit audio only to the pilot branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/learning-audio/tea-welcome-v1
+          cp /tmp/kokoro-pilot/public/learning-audio/tea-welcome-v1/*.mp3 public/learning-audio/tea-welcome-v1/
+          cp /tmp/kokoro-pilot/src/lib/readExploreAudioManifest.json src/lib/readExploreAudioManifest.json
+          test "$(find public/learning-audio/tea-welcome-v1 -name '*.mp3' | wc -l)" -eq 24
+          git add public/learning-audio/tea-welcome-v1/*.mp3 src/lib/readExploreAudioManifest.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "content(learning): render Kokoro pilot audio"
+          git push origin HEAD:refs/heads/codex/learning-read-explore

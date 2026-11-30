@@ -1,0 +1,122 @@
+{
+  "en-US-reading": {
+    "signature": "[2,\"kokoro\",\"en-US\",[{\"text\":\"Offering a guest a cup of tea can be a small gesture of hospitality.\",\"voice\":\"af_heart\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"The drink itself is not always the most important part. Taking time to listen can make a visitor feel welcome.\",\"voice\":\"af_heart\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"Instead of assuming what a guest likes, ask whether they prefer something light or strong.\",\"voice\":\"af_heart\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"In 2022, UNESCO recognized traditional tea-making and related social customs in China as intangible cultural heritage. Among these customs is welcoming visitors with tea. The practice reminds us that ordinary objects can carry social meaning.\",\"voice\":\"af_heart\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"Imagine walking into a small shop in an unfamiliar city. You are tired, and you do not know how to ask for what you need. The owner offers you a seat, pours a little tea and gives you time to settle in. Even before you exchange many words, the welcome may help you feel more comfortable.\",\"voice\":\"af_heart\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"A good host does not need to give a long speech about the tea. Simple questions often work better: Do you prefer a mild taste? Is the water too hot? Would you like another cup? These questions give visitors a chance to express their preferences.\",\"voice\":\"af_heart\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"Hospitality also means respecting a person's choice. If someone refuses a drink, there is no need to insist. Offering an alternative, such as water, can be just as thoughtful. The goal is not to make everyone follow the same custom, but to make room for different needs.\",\"voice\":\"af_heart\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"This lesson applies far beyond a tea shop. In a workplace, a hotel or a family home, a small act of attention can begin a conversation. Learning another language gives us more ways to offer that attention and understand the person in front of us.\",\"voice\":\"af_heart\",\"rate\":0.94,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-US-reading-e19d63fd43c1020e.mp3",
+    "provider": "kokoro"
+  },
+  "en-US-story": {
+    "signature": "[2,\"kokoro\",\"en-US\",[{\"text\":\"Yesterday, Linh welcomed a tourist into her tea shop.\",\"voice\":\"af_bella\",\"rate\":1,\"pauseMs\":420},{\"text\":\"The visitor looked tired, so Linh offered a seat and asked what kind of tea he enjoyed.\",\"voice\":\"af_bella\",\"rate\":1,\"pauseMs\":420},{\"text\":\"He chose a light green tea. They talked about his trip, and he stayed longer than he had planned.\",\"voice\":\"af_bella\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-US-story-bc66614d5eacfd49.mp3",
+    "provider": "kokoro"
+  },
+  "en-US-dialogue": {
+    "signature": "[2,\"kokoro\",\"en-US\",[{\"text\":\"Would you like some tea?\",\"voice\":\"af_heart\",\"rate\":1,\"pauseMs\":300},{\"text\":\"Yes, please. Do you have anything light?\",\"voice\":\"am_michael\",\"rate\":1,\"pauseMs\":300},{\"text\":\"Of course. This green tea has a mild taste.\",\"voice\":\"af_heart\",\"rate\":1,\"pauseMs\":300},{\"text\":\"That sounds lovely. Could you tell me how you prepare it?\",\"voice\":\"am_michael\",\"rate\":1,\"pauseMs\":300},{\"text\":\"Certainly. Let me show you.\",\"voice\":\"af_heart\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-US-dialogue-e6a619da15a2c4a1.mp3",
+    "provider": "kokoro"
+  },
+  "en-US-dialogue-0": {
+    "signature": "[2,\"kokoro\",\"en-US\",[{\"text\":\"Would you like some tea?\",\"voice\":\"af_heart\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-US-dialogue-0-9cf2d0388d004b83.mp3",
+    "provider": "kokoro"
+  },
+  "en-US-dialogue-1": {
+    "signature": "[2,\"kokoro\",\"en-US\",[{\"text\":\"Yes, please. Do you have anything light?\",\"voice\":\"am_michael\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-US-dialogue-1-7d8e3ced98f63a35.mp3",
+    "provider": "kokoro"
+  },
+  "en-US-dialogue-2": {
+    "signature": "[2,\"kokoro\",\"en-US\",[{\"text\":\"Of course. This green tea has a mild taste.\",\"voice\":\"af_heart\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-US-dialogue-2-3b538baf088b8466.mp3",
+    "provider": "kokoro"
+  },
+  "en-US-dialogue-3": {
+    "signature": "[2,\"kokoro\",\"en-US\",[{\"text\":\"That sounds lovely. Could you tell me how you prepare it?\",\"voice\":\"am_michael\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-US-dialogue-3-c2007dda712b0287.mp3",
+    "provider": "kokoro"
+  },
+  "en-US-dialogue-4": {
+    "signature": "[2,\"kokoro\",\"en-US\",[{\"text\":\"Certainly. Let me show you.\",\"voice\":\"af_heart\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-US-dialogue-4-17708e450970b1a0.mp3",
+    "provider": "kokoro"
+  },
+  "en-GB-reading": {
+    "signature": "[2,\"kokoro\",\"en-GB\",[{\"text\":\"Offering a guest a cup of tea can be a small gesture of hospitality.\",\"voice\":\"bf_emma\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"The drink itself is not always the most important part. Taking time to listen can make a visitor feel welcome.\",\"voice\":\"bf_emma\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"Instead of assuming what a guest likes, ask whether they prefer something light or strong.\",\"voice\":\"bf_emma\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"In 2022, UNESCO recognized traditional tea-making and related social customs in China as intangible cultural heritage. Among these customs is welcoming visitors with tea. The practice reminds us that ordinary objects can carry social meaning.\",\"voice\":\"bf_emma\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"Imagine walking into a small shop in an unfamiliar city. You are tired, and you do not know how to ask for what you need. The owner offers you a seat, pours a little tea and gives you time to settle in. Even before you exchange many words, the welcome may help you feel more comfortable.\",\"voice\":\"bf_emma\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"A good host does not need to give a long speech about the tea. Simple questions often work better: Do you prefer a mild taste? Is the water too hot? Would you like another cup? These questions give visitors a chance to express their preferences.\",\"voice\":\"bf_emma\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"Hospitality also means respecting a person's choice. If someone refuses a drink, there is no need to insist. Offering an alternative, such as water, can be just as thoughtful. The goal is not to make everyone follow the same custom, but to make room for different needs.\",\"voice\":\"bf_emma\",\"rate\":0.94,\"pauseMs\":420},{\"text\":\"This lesson applies far beyond a tea shop. In a workplace, a hotel or a family home, a small act of attention can begin a conversation. Learning another language gives us more ways to offer that attention and understand the person in front of us.\",\"voice\":\"bf_emma\",\"rate\":0.94,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-GB-reading-c1696647dce5be26.mp3",
+    "provider": "kokoro"
+  },
+  "en-GB-story": {
+    "signature": "[2,\"kokoro\",\"en-GB\",[{\"text\":\"Yesterday, Linh welcomed a tourist into her tea shop.\",\"voice\":\"bf_isabella\",\"rate\":1,\"pauseMs\":420},{\"text\":\"The visitor looked tired, so Linh offered a seat and asked what kind of tea he enjoyed.\",\"voice\":\"bf_isabella\",\"rate\":1,\"pauseMs\":420},{\"text\":\"He chose a light green tea. They talked about his trip, and he stayed longer than he had planned.\",\"voice\":\"bf_isabella\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-GB-story-6ffbc5c07920719c.mp3",
+    "provider": "kokoro"
+  },
+  "en-GB-dialogue": {
+    "signature": "[2,\"kokoro\",\"en-GB\",[{\"text\":\"Would you like some tea?\",\"voice\":\"bf_emma\",\"rate\":1,\"pauseMs\":300},{\"text\":\"Yes, please. Do you have anything light?\",\"voice\":\"bm_george\",\"rate\":1,\"pauseMs\":300},{\"text\":\"Of course. This green tea has a mild taste.\",\"voice\":\"bf_emma\",\"rate\":1,\"pauseMs\":300},{\"text\":\"That sounds lovely. Could you tell me how you prepare it?\",\"voice\":\"bm_george\",\"rate\":1,\"pauseMs\":300},{\"text\":\"Certainly. Let me show you.\",\"voice\":\"bf_emma\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-GB-dialogue-60b6ceda1190393f.mp3",
+    "provider": "kokoro"
+  },
+  "en-GB-dialogue-0": {
+    "signature": "[2,\"kokoro\",\"en-GB\",[{\"text\":\"Would you like some tea?\",\"voice\":\"bf_emma\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-GB-dialogue-0-bfa468104c06c4c7.mp3",
+    "provider": "kokoro"
+  },
+  "en-GB-dialogue-1": {
+    "signature": "[2,\"kokoro\",\"en-GB\",[{\"text\":\"Yes, please. Do you have anything light?\",\"voice\":\"bm_george\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-GB-dialogue-1-2659acab39c53475.mp3",
+    "provider": "kokoro"
+  },
+  "en-GB-dialogue-2": {
+    "signature": "[2,\"kokoro\",\"en-GB\",[{\"text\":\"Of course. This green tea has a mild taste.\",\"voice\":\"bf_emma\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-GB-dialogue-2-0dbe78f6723e6d9e.mp3",
+    "provider": "kokoro"
+  },
+  "en-GB-dialogue-3": {
+    "signature": "[2,\"kokoro\",\"en-GB\",[{\"text\":\"That sounds lovely. Could you tell me how you prepare it?\",\"voice\":\"bm_george\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-GB-dialogue-3-52b58b7308006b95.mp3",
+    "provider": "kokoro"
+  },
+  "en-GB-dialogue-4": {
+    "signature": "[2,\"kokoro\",\"en-GB\",[{\"text\":\"Certainly. Let me show you.\",\"voice\":\"bf_emma\",\"rate\":1,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/en-GB-dialogue-4-1df348cf9f17edc2.mp3",
+    "provider": "kokoro"
+  },
+  "zh-CN-reading": {
+    "signature": "[2,\"kokoro\",\"zh-CN\",[{\"text\":\"客人来了，我们可以请他喝茶。\",\"voice\":\"zf_001\",\"rate\":0.84,\"pauseMs\":420},{\"text\":\"我们可以一边喝茶，一边聊天。\",\"voice\":\"zf_001\",\"rate\":0.84,\"pauseMs\":420},{\"text\":\"每个人喜欢的茶不一样。\",\"voice\":\"zf_001\",\"rate\":0.84,\"pauseMs\":420},{\"text\":\"在中国，很多人喜欢喝茶，也喜欢用茶招待客人。\",\"voice\":\"zf_001\",\"rate\":0.84,\"pauseMs\":420},{\"text\":\"朋友来家里，我们可以说：请坐，喝点儿茶吧。\",\"voice\":\"zf_001\",\"rate\":0.84,\"pauseMs\":420},{\"text\":\"有的人喜欢绿茶，有的人喜欢红茶。\",\"voice\":\"zf_001\",\"rate\":0.84,\"pauseMs\":420},{\"text\":\"如果客人不想喝茶，我们也可以给他一杯水。\",\"voice\":\"zf_001\",\"rate\":0.84,\"pauseMs\":420},{\"text\":\"一杯茶不贵，但是可以让人觉得很温暖。\",\"voice\":\"zf_001\",\"rate\":0.84,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/zh-CN-reading-40920ed55941715c.mp3",
+    "provider": "kokoro"
+  },
+  "zh-CN-story": {
+    "signature": "[2,\"kokoro\",\"zh-CN\",[{\"text\":\"昨天，一个客人来到小林的茶店。\",\"voice\":\"zf_002\",\"rate\":0.84,\"pauseMs\":420},{\"text\":\"他有一点累。小林请他坐下喝茶。\",\"voice\":\"zf_002\",\"rate\":0.84,\"pauseMs\":420},{\"text\":\"他喜欢绿茶。他们喝茶，也聊天。\",\"voice\":\"zf_002\",\"rate\":0.84,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/zh-CN-story-6b55caeeb9cb2e94.mp3",
+    "provider": "kokoro"
+  },
+  "zh-CN-dialogue": {
+    "signature": "[2,\"kokoro\",\"zh-CN\",[{\"text\":\"您想喝点儿茶吗？\",\"voice\":\"zf_001\",\"rate\":0.88,\"pauseMs\":300},{\"text\":\"好的。有什么茶？\",\"voice\":\"zm_010\",\"rate\":0.88,\"pauseMs\":300},{\"text\":\"我们有绿茶。您喜欢绿茶吗？\",\"voice\":\"zf_001\",\"rate\":0.88,\"pauseMs\":300},{\"text\":\"喜欢，谢谢！\",\"voice\":\"zm_010\",\"rate\":0.88,\"pauseMs\":300},{\"text\":\"不客气，请坐。\",\"voice\":\"zf_001\",\"rate\":0.88,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/zh-CN-dialogue-a93c233880e7b49c.mp3",
+    "provider": "kokoro"
+  },
+  "zh-CN-dialogue-0": {
+    "signature": "[2,\"kokoro\",\"zh-CN\",[{\"text\":\"您想喝点儿茶吗？\",\"voice\":\"zf_001\",\"rate\":0.88,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/zh-CN-dialogue-0-88d50d0e0aa5e5d6.mp3",
+    "provider": "kokoro"
+  },
+  "zh-CN-dialogue-1": {
+    "signature": "[2,\"kokoro\",\"zh-CN\",[{\"text\":\"好的。有什么茶？\",\"voice\":\"zm_010\",\"rate\":0.88,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/zh-CN-dialogue-1-de446e00ef6743c9.mp3",
+    "provider": "kokoro"
+  },
+  "zh-CN-dialogue-2": {
+    "signature": "[2,\"kokoro\",\"zh-CN\",[{\"text\":\"我们有绿茶。您喜欢绿茶吗？\",\"voice\":\"zf_001\",\"rate\":0.88,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/zh-CN-dialogue-2-accd5e6dd6b83a33.mp3",
+    "provider": "kokoro"
+  },
+  "zh-CN-dialogue-3": {
+    "signature": "[2,\"kokoro\",\"zh-CN\",[{\"text\":\"喜欢，谢谢！\",\"voice\":\"zm_010\",\"rate\":0.88,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/zh-CN-dialogue-3-4083a3c159314e91.mp3",
+    "provider": "kokoro"
+  },
+  "zh-CN-dialogue-4": {
+    "signature": "[2,\"kokoro\",\"zh-CN\",[{\"text\":\"不客气，请坐。\",\"voice\":\"zf_001\",\"rate\":0.88,\"pauseMs\":0}]]",
+    "file": "/learning-audio/tea-welcome-v1/zh-CN-dialogue-4-ab6e3d91759be135.mp3",
+    "provider": "kokoro"
+  }
+}
