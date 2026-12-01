@@ -1,4 +1,5 @@
 "use client";
+import { PixelWave } from "./PixelWave";
 
 import { useEffect, useRef, useState } from "react";
 import type { TranscribeMessage } from "@/lib/transcribe";
@@ -100,6 +101,7 @@ export function SpeakingRecorder({ language, onTranscript, hint }: { language: s
 
   return (
     <div className="attempt-form__recorder">
+      <PixelWave active={recording} mode="speak"/>
       <div className="attempt-form__recorder-controls">
         {recording ? (
           <button type="button" className="button button--ghost button--sm" data-fx="submit" onClick={stopRecording}>
