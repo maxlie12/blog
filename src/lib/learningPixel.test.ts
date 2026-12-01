@@ -42,3 +42,18 @@ test("reader artwork wired for cards and two reading scenes; MIT credit included
  assert.equal((read("src/components/ReadExplore.tsx").match(/<PixelStoryArt/g)||[]).length,3);
  assert.match(read("public/licenses/pixelarticons.txt"),/Copyright \(c\) 2019 Gerrit Halfmann/);
 });
+
+test("Cozy Pixel presentation keeps lesson content before appearance preferences",()=>{
+ const shell=read("src/components/RetroLearningShell.tsx");
+ const start=shell.indexOf('return <div className="learning-arcade"');
+ const body=shell.slice(start);
+ assert.ok(start>=0);
+ assert.ok(body.includes("Cozy Pixel · thư giãn"));
+ assert.ok(!body.includes("thế giới RPG"));
+ assert.ok(body.indexOf("{children}")<body.indexOf('id="learning-appearance"'));
+ assert.ok(body.indexOf('className="retro-nav"')<body.indexOf("{children}"));
+ assert.ok(body.includes('studyMode==="immersive"'));
+ assert.match(read("src/components/PixelCharacterCursor.tsx"),/useState\(false\)/);
+ assert.match(read("src/components/PixelCharacterCursor.tsx"),/getItem\("pixel-character-cursor"\)==="on"/);
+ assert.match(read("src/components/StudyModeTrial.tsx"),/Cozy Pixel/);
+});
