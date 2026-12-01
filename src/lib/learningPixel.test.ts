@@ -21,11 +21,10 @@ test("offline worker only handles same-origin learning navigation and never cach
  let requests=0;
  const ctx={self:{location:{origin},addEventListener:(name:string,fn:(event:MockEvent)=>void)=>{handlers[name]=fn;}},URL,Response,fetch:async()=>{requests++;throw new Error("offline");}};
  runInNewContext(read("public/max-learning-sw.js"),ctx);
- let reply:Promise<Response>|undefined;
- const send=(url:string,method="GET",mode="navigate")=>{
-  reply=undefined;
-  handlers.fetch({request:{url,method,mode},respondWith:(p:Promise<Response>)=>{reply=p;}});
-  return reply;
+ const send=(url:string,method="GET",mode="navigate"):Promise<Response>|undefined=>{
+  const result:{reply?:Promise<Response>}={};
+  handlers.fetch({request:{url,method,mode},respondWith:(p:Promise<Response>)=>{result.reply=p;}});
+  return result.reply;
  };
  assert.equal(send(origin+"/api/attempt","POST"),undefined);
  assert.equal(send(origin+"/studio"),undefined);
