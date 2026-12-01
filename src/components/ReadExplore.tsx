@@ -65,12 +65,12 @@ export function ReadExplore() {
   if(selected)return <ExploreReader key={selected.id} lesson={selected} onBack={()=>open(null)} onNext={()=>open(EXPLORE_LIBRARY.find(item=>item.day===selected.day+1)??null)}/>;
   return <div className={"learning-page "+styles.library}>
     <header className="section-page__header"><Link href="/learning" className="button button--ghost">← Learning</Link><p className="eyebrow">READ &amp; EXPLORE · THƯ VIỆN</p><h1>Mỗi ngày một trang sách</h1><p>Chuỗi 01 · Cách con người sống cùng nhau. Một chủ đề mỗi ngày, hai ngôn ngữ; học thêm tùy sức.</p></header>
-    <section className={styles.today}><p className="eyebrow">GỢI Ý HÔM NAY · NGÀY {today.day}</p><h2>{today.icon} {today.titleVi}</h2><p>{today.setting}</p><p>{today.bridge}</p><button className="button button--primary" type="button" onClick={()=>open(today)}>Mở bài hôm nay</button><small>Chuỗi {EXPLORE_LIBRARY.length} ngày; hết chuỗi giữ bài cuối để ôn. Chưa tự xuất bản bài mới mỗi ngày.</small></section>
+    <section className={styles.today}><p className="eyebrow">GỢI Ý HÔM NAY · NGÀY {today.day}</p><h2>{today.icon} {today.titleVi}</h2><p>{today.setting}</p><p>{today.bridge}</p><button className="button button--primary" type="button" data-fx="book" onClick={()=>open(today)}>Mở bài hôm nay</button><small>Chuỗi {EXPLORE_LIBRARY.length} ngày; hết chuỗi giữ bài cuối để ôn. Chưa tự xuất bản bài mới mỗi ngày.</small></section>
     <section className={styles.librarySection} aria-label="Thư viện bài đọc và câu chuyện">
       <div className={styles.toolbar}><h2>Thư viện bài đọc &amp; câu chuyện</h2><div className="ll-actions">{(["list","gallery"] as const).map(item=><button type="button" className="ll-chip" key={item} aria-pressed={view===item} onClick={()=>setView(item)}>{item==="list"?"Danh sách":"Gallery"}</button>)}</div></div>
       <div className={styles.filters}><label>Chủ đề<select className="ll-select" value={topic} onChange={e=>setTopic(e.target.value as typeof topic)}>{TOPICS.map(t=><option key={t}>{t}</option>)}</select></label><label>Độ khó<select className="ll-select" value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="all">Tất cả · dễ → khó</option>{[1,2,3,4,5].map(n=><option value={n} key={n}>Cấp {n}/5</option>)}</select></label></div>
       <p className="ll-note">{filtered.length} / {EXPLORE_LIBRARY.length} bài · English + 中文 · cấp độ tương đối, không phải chứng nhận CEFR/HSK</p>
-      <div className={view==="gallery"?styles.gallery:styles.lessonList}>{filtered.map(item=><article key={item.id} className={styles.lessonCard}><div aria-hidden="true" className={styles.lessonIcon}><PixelStoryArt topic={item.topic} id={item.id}/></div><div className={styles.lessonBody}><small>Ngày {item.day} · {item.topic} · Cấp {item.difficulty}/5</small><h3>{item.titleVi}</h3><p>{item.setting}</p><small>{item.reference.title}</small><p>{item.bridge}</p><small>{item.id===EXPLORE_DEMO.id?"Kokoro · MP3":"Giọng thiết bị · chưa có Kokoro"}</small><div className="ll-actions"><button type="button" className="button button--ghost" onClick={()=>open(item)}>Đọc &amp; nghe →</button></div></div></article>)}</div>
+      <div className={view==="gallery"?styles.gallery:styles.lessonList}>{filtered.map(item=><article key={item.id} className={styles.lessonCard}><div aria-hidden="true" className={styles.lessonIcon}><PixelStoryArt topic={item.topic} id={item.id}/></div><div className={styles.lessonBody}><small>Ngày {item.day} · {item.topic} · Cấp {item.difficulty}/5</small><h3>{item.titleVi}</h3><p>{item.setting}</p><small>{item.reference.title}</small><p>{item.bridge}</p><small>{item.id===EXPLORE_DEMO.id?"Kokoro · MP3":"Giọng thiết bị · chưa có Kokoro"}</small><div className="ll-actions"><button type="button" className="button button--ghost" data-fx="book" onClick={()=>open(item)}>Đọc &amp; nghe →</button></div></div></article>)}</div>
       {!filtered.length&&<p>Không có bài phù hợp. Thử đổi bộ lọc.</p>}
     </section>
   </div>;
@@ -86,7 +86,7 @@ function GlossedLine({line, keywords, lang, showVi}: {line: ExploreLine; keyword
   const current=terms.find(k=>k.term.toLowerCase()===(hover||active).toLowerCase());
   return <div>
     <p lang={lang==="zh"?"zh-Hans":"en"} style={{fontSize:19,lineHeight:1.85,overflowWrap:"anywhere"}}>
-      {parts.map((part,i)=>{const word=terms.find(k=>k.term.toLowerCase()===part.toLowerCase());return word?<button key={i} type="button" aria-expanded={active===word.term} onMouseEnter={()=>setHover(word.term)} onMouseLeave={()=>setHover("")} onFocus={()=>setHover(word.term)} onBlur={()=>setHover("")} onClick={()=>setActive(v=>v===word.term?"":word.term)} style={{display:"inline",font:"inherit",color:"inherit",background:"transparent",border:0,padding:0,textDecoration:"underline dotted",textUnderlineOffset:4,cursor:"pointer"}}>{part}</button>:<span key={i}>{part}</span>;})}
+      {parts.map((part,i)=>{const word=terms.find(k=>k.term.toLowerCase()===part.toLowerCase());return word?<button key={i} type="button" data-fx="word" aria-expanded={active===word.term} onMouseEnter={()=>setHover(word.term)} onMouseLeave={()=>setHover("")} onFocus={()=>setHover(word.term)} onBlur={()=>setHover("")} onClick={()=>setActive(v=>v===word.term?"":word.term)} style={{display:"inline",font:"inherit",color:"inherit",background:"transparent",border:0,padding:0,textDecoration:"underline dotted",textUnderlineOffset:4,cursor:"pointer"}}>{part}</button>:<span key={i}>{part}</span>;})}
     </p>
     {current&&<div role="status" style={{border:"1px solid #a99c83",borderRadius:8,padding:10,marginBlock:8,fontSize:14}}><strong>{current.term} · {current.meaning}</strong><p>{current.explanation}</p><p>{current.example} — {current.exampleVi}</p></div>}
     <button type="button" className="ll-chip" aria-expanded={translated||showVi} onClick={()=>setTranslated(v=>!v)}>{translated?"Ẩn nghĩa":"Dịch đoạn / câu"}</button>
@@ -237,14 +237,14 @@ function StoryWorkshop({lesson,lang}: {lesson:ExploreLesson;lang:ExploreLanguage
   const rules=DRAFT_RULES[lang].filter(r=>r.pattern.test(draft)).slice(0,4);
   const practiceList=Object.entries(practiceWords).sort((a,b)=>b[1]-a[1]).slice(0,8);
   function markPractice(term:string){
-    const time=Date.now();
+    const time=now;
     setPracticeWords(old=>({...old,[term]:(old[term]??0)+1}));
     const hint=known.find(h=>h.term===term);
     if(hint)setReviewCards(old=>({...old,[term]:old[term]??{...hint,stage:0,due:time,misses:0,hits:0,uses:[]}}));
     setNow(time);
   }
   function gradeReview(card:ReviewCard,remembered:boolean){
-    const time=Date.now();
+    const time=now;
     setReviewCards(old=>{const current=old[card.term];if(!current)return old;const stage=remembered?Math.min(3,current.stage+1):0;return {...old,[card.term]:{...current,stage,due:time+(remembered?REVIEW_DAYS[current.stage]*86400000:600000),hits:current.hits+(remembered?1:0),misses:current.misses+(remembered?0:1)}};});
     setRevealed(false);setReviewTerm("");setNow(time);
   }
@@ -252,7 +252,7 @@ function StoryWorkshop({lesson,lang}: {lesson:ExploreLesson;lang:ExploreLanguage
     setReviewCards(old=>Object.fromEntries(Object.entries(old).map(([term,card])=>[term,hasDraftTerm(draft,term,lang)&&!card.uses.includes(lesson.id)?{...card,uses:[...card.uses,lesson.id].slice(-60)}:card])));
   }
   function importLegacyTerms(){
-    const time=Date.now();
+    const time=now;
     const oldTerms=Object.keys(practiceWords);
     setReviewCards(old=>{const next={...old};for(const term of oldTerms){const hint=known.find(h=>h.term===term);if(hint&&!next[term])next[term]={...hint,stage:0,due:time,misses:0,hits:0,uses:[]};}return next;});setNow(time);
   }
@@ -268,8 +268,8 @@ function StoryWorkshop({lesson,lang}: {lesson:ExploreLesson;lang:ExploreLanguage
     <section style={{border:"1px solid #64748b",borderRadius:12,padding:12,marginBlock:12}} aria-label="Trợ lý từ vựng">
       <h3>Contextual Vocabulary Assistant</h3><p className="ll-note">Gợi ý theo tín hiệu từ khóa trong đoạn đang viết, chủ đề và trình độ đã chọn. Không gọi AI và không suy luận chắc chắn ý định.</p><label style={{display:"block"}}>Trình độ hỗ trợ<select className="ll-select" value={practiceLevel} onChange={e=>setPracticeLevel(e.target.value as PracticeLevel)}><option value="basic">{en?"A1–A2 · dễ":"Sơ cấp · dễ"}</option><option value="standard">{en?"B1–B2 · tiêu chuẩn":"Trung cấp · tiêu chuẩn"}</option><option value="stretch">{en?"B2+ · thử thách":"Nâng cao · thử thách"}</option></select></label><label style={{display:"block",marginBlock:8}}><input type="checkbox" checked={followDraft} onChange={e=>setFollowDraft(e.target.checked)}/> Theo nội dung đang viết</label><p className="ll-note">Hướng gợi ý: {BRANCH_LABELS[effectiveBranch]}{followDraft&&draft.trim()?" · nhận diện từ khóa":""}. Có thể tắt tự động để giữ nhánh đã chọn.</p>
       <label>Mức hỗ trợ<select className="ll-select" value={hintMode} onChange={e=>setHintMode(e.target.value)}><option value="context">Gợi ý theo nhánh và chủ đề</option><option value="review">Ôn từ trong bài</option><option value="off">Tự viết không gợi ý</option></select></label>
-      {hintMode==="context"&&<div>{hints.map(h=><details key={h.term} style={{paddingBlock:8,borderBottom:"1px solid #64748b55"}}><summary><strong>{h.term}</strong> — {h.vi} <small>· {h.group}{recycled.some(card=>card.term===h.term)?" · Đến hạn ôn":""}{hasDraftTerm(draft,h.term,lang)?" · Đã gặp trong bản viết":""}</small></summary><p>{h.example}</p><button type="button" className="ll-chip" onClick={()=>{setDraft(v=>(v+(v?" ":"")+h.term).slice(0,12000));setCopied("");}}>Thêm cụm vào cuối bản nháp +</button> <button type="button" className="ll-chip" onClick={()=>markPractice(h.term)}>Cần luyện thêm{practiceWords[h.term]?" · "+practiceWords[h.term]:""}</button></details>)}</div>}
-      {hintMode==="review"&&<div>{track.keywords.slice(0,8).map(k=><details key={k.term}><summary><strong>{k.term}</strong> — {k.meaning}</summary><p>{k.explanation}</p><p>{k.example}</p><button type="button" className="ll-chip" onClick={()=>markPractice(k.term)}>Cần luyện thêm</button></details>)}</div>}
+      {hintMode==="context"&&<div>{hints.map(h=><details key={h.term} style={{paddingBlock:8,borderBottom:"1px solid #64748b55"}}><summary><strong>{h.term}</strong> — {h.vi} <small>· {h.group}{recycled.some(card=>card.term===h.term)?" · Đến hạn ôn":""}{hasDraftTerm(draft,h.term,lang)?" · Đã gặp trong bản viết":""}</small></summary><p>{h.example}</p><button type="button" className="ll-chip" onClick={()=>{setDraft(v=>(v+(v?" ":"")+h.term).slice(0,12000));setCopied("");}}>Thêm cụm vào cuối bản nháp +</button> <button type="button" className="ll-chip" data-fx="review" onClick={()=>markPractice(h.term)}>Cần luyện thêm{practiceWords[h.term]?" · "+practiceWords[h.term]:""}</button></details>)}</div>}
+      {hintMode==="review"&&<div>{track.keywords.slice(0,8).map(k=><details key={k.term}><summary><strong>{k.term}</strong> — {k.meaning}</summary><p>{k.explanation}</p><p>{k.example}</p><button type="button" className="ll-chip" data-fx="review" onClick={()=>markPractice(k.term)}>Cần luyện thêm</button></details>)}</div>}
     </section>
     {hintMode!=="off"&&<details><summary>Cấu trúc và câu mở đầu</summary>{track.phrases.slice(0,3).map(p=><p key={p.term}><strong>{p.term}</strong> — {p.explanation}</p>)}{branchStarters.map(s=><button type="button" key={s} className="ll-chip" onClick={()=>{setDraft(v=>(v+(v?"\n":"")+s).slice(0,12000));setCopied("");}}>{s} +</button>)}</details>}
     <label style={{display:"block",marginBlock:12}}>Bản viết của bạn<textarea className="ll-select" style={{display:"block",width:"100%",minHeight:180,resize:"vertical"}} value={draft} maxLength={12000} onChange={e=>{setDraft(e.target.value);setCopied("");}} placeholder={hintMode==="off"?"":branchStarters[0]}/></label>
@@ -281,7 +281,7 @@ function StoryWorkshop({lesson,lang}: {lesson:ExploreLesson;lang:ExploreLanguage
       {practiceList.some(([term])=>!reviewCards[term])&&<button type="button" className="ll-chip" onClick={importLegacyTerms}>Thêm từ đã đánh dấu trước đây vào sổ ôn</button>}
       {activeReview&&<div key={activeReview.term} style={{border:"1px solid #64748b55",padding:12,borderRadius:10}}>
         <strong>{activeReview.term}</strong><p className="ll-note">Tự nhớ nghĩa tiếng Việt.</p>
-        {!revealed?<button type="button" className="ll-chip" onClick={()=>{setReviewTerm(activeReview.term);setRevealed(true);}}>Mở đáp án</button>:<><p>{activeReview.vi}</p><p>{activeReview.example}</p><div className="ll-actions"><button type="button" className="ll-chip" onClick={()=>gradeReview(activeReview,false)}>Chưa nhớ · ôn lại sau 10 phút</button><button type="button" className="ll-chip" onClick={()=>gradeReview(activeReview,true)}>Nhớ đúng · ôn sau {REVIEW_DAYS[activeReview.stage]} ngày</button></div></>}
+        {!revealed?<button type="button" className="ll-chip" onClick={()=>{setReviewTerm(activeReview.term);setRevealed(true);}}>Mở đáp án</button>:<><p>{activeReview.vi}</p><p>{activeReview.example}</p><div className="ll-actions"><button type="button" className="ll-chip" data-fx="retry" onClick={()=>gradeReview(activeReview,false)}>Chưa nhớ · ôn lại sau 10 phút</button><button type="button" className="ll-chip" data-fx="review" onClick={()=>gradeReview(activeReview,true)}>Nhớ đúng · ôn sau {REVIEW_DAYS[activeReview.stage]} ngày</button></div></>}
       </div>}
       {!activeReview&&<p>Chưa có từ đến hạn. Đánh dấu từ trong gợi ý để thêm vào sổ ôn.</p>}
       <button type="button" className="ll-chip" disabled={!draft.trim()} onClick={recordUsage}>Ghi nhận cụm xuất hiện trong bản viết</button>
@@ -450,7 +450,7 @@ function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>v
             })}
           </div> : <div className={styles.voiceRow}>
             <div><strong>{exploreVoiceName(plan.segments[0].voice)}</strong><small>{plan.segments[0].voice} · {mode === "reading" ? "Đọc sách" : "Kể chuyện"}</small></div>
-            <button type="button" className="ll-chip" onClick={() => play()}>Nghe Kokoro</button>
+            <button type="button" className="ll-chip" data-fx="listen" onClick={() => play()}>Nghe Kokoro</button>
           </div>)}
           <details open={!prepared}>
             <summary><strong>Voice Studio · Chọn giọng từng nhân vật</strong></summary>
@@ -545,7 +545,7 @@ function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>v
         <p>Tìm bài cùng chủ đề, có phụ đề và vừa sức. Kết quả tìm kiếm chưa được tuyển chọn.</p>
         <a className="button button--ghost" style={touch} href={"https://www.youtube.com/results?search_query=" + encodeURIComponent(track.search)} target="_blank" rel="noopener noreferrer">Tìm bài nghe trên YouTube ↗</a>
       </section>
-      <div className="ll-actions"><button type="button" className="button button--ghost" onClick={onBack}>Về thư viện</button>{lesson.day<EXPLORE_LIBRARY.length&&<button type="button" className="button button--primary" onClick={onNext}>Bài tiếp theo →</button>}</div>
+      <div className="ll-actions"><button type="button" className="button button--ghost" onClick={onBack}>Về thư viện</button>{lesson.day<EXPLORE_LIBRARY.length&&<button type="button" className="button button--primary" data-fx="book" onClick={onNext}>Bài tiếp theo →</button>}</div>
     </div>
   );
 }
