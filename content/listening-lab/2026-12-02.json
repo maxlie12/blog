@@ -1,0 +1,191 @@
+{
+  "date": "2026-12-02",
+  "id": "d-2026-12-02",
+  "level": "medium",
+  "title": "Choosing Tea for a Gift",
+  "titleVi": "Chọn trà làm quà cho du khách",
+  "minutes": 15,
+  "intro": "Một du khách muốn mua trà làm quà. Nghe cách người bán hỏi sở thích, giải thích giá và đề xuất lựa chọn.",
+  "vocab": [
+    {
+      "w": "budget",
+      "pos": "n",
+      "vi": "ngân sách",
+      "ex": "We have a limited budget for souvenirs."
+    },
+    {
+      "w": "mild",
+      "pos": "adj",
+      "vi": "dịu, nhẹ",
+      "ex": "I prefer a mild flavour in the morning."
+    },
+    {
+      "w": "aftertaste",
+      "pos": "n",
+      "vi": "hậu vị",
+      "ex": "This tea has a sweet aftertaste."
+    },
+    {
+      "w": "sample",
+      "pos": "n",
+      "vi": "mẫu thử",
+      "ex": "Could I try a sample before ordering?"
+    },
+    {
+      "w": "sealed",
+      "pos": "adj",
+      "vi": "được đóng kín",
+      "ex": "Keep the packet sealed until you need it."
+    },
+    {
+      "w": "within",
+      "pos": "prep",
+      "vi": "trong phạm vi",
+      "ex": "We found a hotel within our budget."
+    }
+  ],
+  "transcript": [
+    {
+      "s": "Linh",
+      "t": "Good morning! Are you looking for tea for yourself or as a gift?"
+    },
+    {
+      "s": "Alex",
+      "t": "It is a gift for my parents. My budget is around three hundred thousand dong."
+    },
+    {
+      "s": "Linh",
+      "t": "Do they prefer a mild flavour or something stronger?"
+    },
+    {
+      "s": "Alex",
+      "t": "My mother likes floral aromas, but my father enjoys green tea."
+    },
+    {
+      "s": "Linh",
+      "t": "Try this sample. It has a fresh smell and a slightly sweet aftertaste."
+    },
+    {
+      "s": "Alex",
+      "t": "That is lovely. How much is a hundred grams?"
+    },
+    {
+      "s": "Linh",
+      "t": "This green tea is one hundred and twenty thousand dong per hundred grams in our shop."
+    },
+    {
+      "s": "Linh",
+      "t": "I can offer two small sealed packets and a gift box for a total of two hundred and eighty thousand."
+    },
+    {
+      "s": "Alex",
+      "t": "That is within my budget. How should they store the tea?"
+    },
+    {
+      "s": "Linh",
+      "t": "Keep it in a cool, dry place, away from strong smells and sunlight."
+    },
+    {
+      "s": "Alex",
+      "t": "Great, I will take the gift box. Could you write the brewing instructions in English?"
+    },
+    {
+      "s": "Linh",
+      "t": "Of course. I will include a small card with the instructions."
+    }
+  ],
+  "listening": [
+    {
+      "q": "Who is the gift for?",
+      "a": [
+        "His colleagues",
+        "His parents",
+        "His guide",
+        "His children"
+      ],
+      "c": 1,
+      "why": "Alex nói: It is a gift for my parents."
+    },
+    {
+      "q": "What does Alex's mother like?",
+      "a": [
+        "Smoky flavours",
+        "Strong coffee",
+        "Bitter tea",
+        "Floral aromas"
+      ],
+      "c": 3,
+      "why": "My mother likes floral aromas."
+    },
+    {
+      "q": "How much does the suggested gift box cost?",
+      "a": [
+        "280,000 dong",
+        "120,000 dong",
+        "300,000 dong",
+        "240,000 dong"
+      ],
+      "c": 0,
+      "why": "Linh nói tổng giá là two hundred and eighty thousand."
+    },
+    {
+      "q": "What extra item does Alex request?",
+      "a": [
+        "A receipt in French",
+        "Another sample",
+        "English brewing instructions",
+        "A larger box"
+      ],
+      "c": 2,
+      "why": "Could you write the brewing instructions in English?"
+    }
+  ],
+  "reading": [
+    {
+      "q": "What does 'within my budget' mean?",
+      "a": [
+        "More than I can pay",
+        "Affordable for me",
+        "Free of charge",
+        "Not worth buying"
+      ],
+      "c": 1,
+      "why": "Within nghĩa là không vượt quá ngân sách."
+    },
+    {
+      "q": "Why does Linh ask about the parents' preferences?",
+      "a": [
+        "To change the shop hours",
+        "To avoid selling tea",
+        "To ask about travel plans",
+        "To recommend suitable tea"
+      ],
+      "c": 3,
+      "why": "Người bán hỏi mild hay stronger trước khi mời thử."
+    },
+    {
+      "q": "Where should the tea be stored?",
+      "a": [
+        "In a cool, dry place",
+        "In direct sunlight",
+        "Beside strong spices",
+        "In an open wet container"
+      ],
+      "c": 0,
+      "why": "Keep it in a cool, dry place, away from strong smells and sunlight."
+    }
+  ],
+  "dictation": [
+    4,
+    9
+  ],
+  "speaking": [
+    0,
+    2,
+    10
+  ],
+  "write": {
+    "prompt": "A tourist wants a gift for a friend who likes mild tea. Ask about their budget, recommend one option and explain how to store it in 3–4 sentences.",
+    "model": "What is your budget for the gift? I recommend this mild green tea because it has a fresh aroma. We can pack it in a small gift box. Please keep it in a cool, dry place."
+  }
+}
