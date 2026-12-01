@@ -7,6 +7,7 @@ import { ACCENTS, saveAccent, pickVoices, readVoiceName, voiceQuality } from "@/
 import { EXPLORE_DEMO, assignExploreVoices, type ExploreLanguage, type ExploreMode, type ExploreLine } from "@/lib/readExplore";
 
 import styles from "./ReadExplore.module.css";
+import { PixelStoryArt } from "./PixelStoryArt";
 import { contextualPace, exploreAudioPlan, resolveExploreAudio, type ExploreLocale } from "@/lib/readExploreAudio";
 import audioManifest from "@/lib/readExploreAudioManifest.json";
 import { parseExploreAudioManifest, exploreVoiceName } from "@/lib/readExploreAudioCatalog";
@@ -69,7 +70,7 @@ export function ReadExplore() {
       <div className={styles.toolbar}><h2>Thư viện bài đọc &amp; câu chuyện</h2><div className="ll-actions">{(["list","gallery"] as const).map(item=><button type="button" className="ll-chip" key={item} aria-pressed={view===item} onClick={()=>setView(item)}>{item==="list"?"Danh sách":"Gallery"}</button>)}</div></div>
       <div className={styles.filters}><label>Chủ đề<select className="ll-select" value={topic} onChange={e=>setTopic(e.target.value as typeof topic)}>{TOPICS.map(t=><option key={t}>{t}</option>)}</select></label><label>Độ khó<select className="ll-select" value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="all">Tất cả · dễ → khó</option>{[1,2,3,4,5].map(n=><option value={n} key={n}>Cấp {n}/5</option>)}</select></label></div>
       <p className="ll-note">{filtered.length} / {EXPLORE_LIBRARY.length} bài · English + 中文 · cấp độ tương đối, không phải chứng nhận CEFR/HSK</p>
-      <div className={view==="gallery"?styles.gallery:styles.lessonList}>{filtered.map(item=><article key={item.id} className={styles.lessonCard}><div aria-hidden="true" className={styles.lessonIcon}>{item.icon}</div><div className={styles.lessonBody}><small>Ngày {item.day} · {item.topic} · Cấp {item.difficulty}/5</small><h3>{item.titleVi}</h3><p>{item.setting}</p><small>{item.reference.title}</small><p>{item.bridge}</p><small>{item.id===EXPLORE_DEMO.id?"Kokoro · MP3":"Giọng thiết bị · chưa có Kokoro"}</small><div className="ll-actions"><button type="button" className="button button--ghost" onClick={()=>open(item)}>Đọc &amp; nghe →</button></div></div></article>)}</div>
+      <div className={view==="gallery"?styles.gallery:styles.lessonList}>{filtered.map(item=><article key={item.id} className={styles.lessonCard}><div aria-hidden="true" className={styles.lessonIcon}><PixelStoryArt topic={item.topic} id={item.id}/></div><div className={styles.lessonBody}><small>Ngày {item.day} · {item.topic} · Cấp {item.difficulty}/5</small><h3>{item.titleVi}</h3><p>{item.setting}</p><small>{item.reference.title}</small><p>{item.bridge}</p><small>{item.id===EXPLORE_DEMO.id?"Kokoro · MP3":"Giọng thiết bị · chưa có Kokoro"}</small><div className="ll-actions"><button type="button" className="button button--ghost" onClick={()=>open(item)}>Đọc &amp; nghe →</button></div></div></article>)}</div>
       {!filtered.length&&<p>Không có bài phù hợp. Thử đổi bộ lọc.</p>}
     </section>
   </div>;
@@ -492,7 +493,7 @@ function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>v
           {mode === "reading" ? <article className={styles.paper} style={paper} aria-label="Trang sách">
             <p style={{fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "#765a3c"}}>Max Learning · Chapter {String(lesson.day).padStart(2,"0")}</p>
             <h2 lang={lang === "zh" ? "zh-Hans" : "en"} style={{fontFamily: "Georgia, serif", fontSize: "clamp(25px, 5vw, 38px)", lineHeight: 1.2, marginBlock: 16}}>{track.title}</h2>
-            {lesson.id===EXPLORE_DEMO.id?<TeaIllustration/>:<div className={styles.scene} role="img" aria-label={lesson.setting}>{lesson.icon}</div>}
+            {lesson.id===EXPLORE_DEMO.id?<TeaIllustration/>:<div className={styles.scene} role="img" aria-label={lesson.setting}><PixelStoryArt topic={lesson.topic} id={lesson.id}/></div>}
             <p style={{fontSize: 12, marginBlock: 12, color: "#765a3c"}}>Minh họa gốc · Max Learning</p>
             {visibleLines.map(({line,i}) => <div key={lang+mode+i} style={{marginBlock: 20}}>
               <GlossedLine line={line} keywords={track.keywords} lang={lang} showVi={showVi}/>
@@ -506,7 +507,7 @@ function ExploreReader({lesson,onBack,onNext}:{lesson:ExploreLesson;onBack:()=>v
             </footer>
           </article> : <>
             {mode === "dialogue" && <div className={styles.cast} aria-label="Nhân vật hội thoại">{track.characters.map(person => <div key={person.name} className={styles.person}><strong>{person.name}</strong><small>{person.role} · {person.gender === "female" ? "Nữ" : "Nam"} · {person.age} tuổi</small></div>)}<p className="ll-note">Giọng chọn theo vai trò và giới tính nhân vật; tuổi là thông tin hư cấu, không phải tuổi của diễn viên đọc. MP3 Kokoro nếu đã tạo, nếu không dùng giọng thiết bị.</p></div>}
-            {mode === "story" && <figure style={{margin: "16px 0"}}>{lesson.id===EXPLORE_DEMO.id?<TeaIllustration story/>:<div className={styles.scene} role="img" aria-label={lesson.setting}>{lesson.icon}</div>}<figcaption className="ll-note">Bối cảnh: {lesson.setting}</figcaption></figure>}
+            {mode === "story" && <figure style={{margin: "16px 0"}}>{lesson.id===EXPLORE_DEMO.id?<TeaIllustration story/>:<div className={styles.scene} role="img" aria-label={lesson.setting}><PixelStoryArt topic={lesson.topic} id={lesson.id}/></div>}<figcaption className="ll-note">Bối cảnh: {lesson.setting}</figcaption></figure>}
             {visibleLines.map(({line,i}) => <div key={lang+mode+i} style={mode === "dialogue" ? {border: "1px solid #b7a78d", borderRadius: 14, padding: 14, margin: "12px 0", marginLeft: i % 2 ? "8%" : 0, marginRight: i % 2 ? 0 : "8%", overflowWrap: "anywhere"} : {marginBlock: 16}}>
               {line.speaker && <strong>{line.speaker}</strong>}
               <GlossedLine line={line} keywords={track.keywords} lang={lang} showVi={showVi}/>
