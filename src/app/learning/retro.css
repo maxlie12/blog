@@ -190,3 +190,24 @@
 @keyframes pixel-cursor-cast{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-7px) rotate(-12deg) scale(1.12)}100%{transform:translateY(0) rotate(0)}}
 .learning-arcade[data-motion=off] .pixel-character-cursor{display:none!important}
 @media(prefers-reduced-motion:reduce),(hover:none),(pointer:coarse){.learning-arcade .pixel-character-cursor,.learning-arcade .pixel-cursor-settings{display:none!important}}
+
+/* Focus mode preserves all learning content and native controls. */
+.learning-arcade .study-mode-picker{display:flex;flex-wrap:wrap;gap:.4rem;margin:.65rem 0}
+.learning-arcade .study-mode-picker button{flex:1;min-height:44px;border:1px solid var(--border);background:var(--surface-raised);color:var(--text);padding:.5rem;font-weight:700;border-radius:5px}
+.learning-arcade .study-mode-picker button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-3px;background:var(--sage)}
+.learning-arcade[data-study-mode=focus]{background:var(--surface);box-shadow:none;border-color:var(--border)}
+.learning-arcade[data-study-mode=focus] :is(.retro-nav a,.ll-entry,.ll-guide,.ll-panel,.retro-book-entry,.learning-start,.ll-card){box-shadow:none;border-color:var(--border);background:var(--surface-raised)}
+.learning-arcade[data-study-mode=focus] .pixel-scene-layer{display:none}
+.learning-arcade[data-study-mode=focus] .pixel-wave{display:none}
+.learning-arcade[data-study-mode=focus] .retro-nav a:active{transform:none}
+.learning-arcade :is(.study-trial,.study-strategies){border:1px solid var(--border);background:var(--surface-raised);padding:.75rem 1rem;border-radius:6px;margin-bottom:1rem}
+.learning-arcade :is(.study-trial,.study-strategies)>summary{cursor:pointer;min-height:44px;padding:.5rem 0;font-weight:700}
+.learning-arcade .study-strategy-grid,.learning-arcade .study-trial-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.6rem 0}
+.learning-arcade .study-strategy-grid .button{display:grid;text-align:left;justify-items:start;white-space:normal;gap:.2rem;padding:.7rem}
+.learning-arcade .study-strategy-grid span{font-weight:400;font-size:.85rem}
+.learning-arcade .study-trial-entry{display:grid;gap:.7rem;margin:.8rem 0}
+.learning-arcade .study-trial-entry label{display:block}
+.learning-arcade .study-trial-entry :is(input[type=number],select,textarea){display:block;width:100%;min-height:44px;background:var(--surface);color:var(--text);padding:.4rem;border:1px solid var(--border)}
+.learning-arcade .study-trial-results section{padding:.6rem;border:1px solid var(--border);min-width:0}
+.learning-arcade .study-trial-results p{font-size:.85rem;margin:.3rem 0}
+@media(max-width:600px){.learning-arcade .study-strategy-grid,.learning-arcade .study-trial-results{grid-template-columns:1fr}}
