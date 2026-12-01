@@ -172,3 +172,21 @@
 .learning-arcade[data-motion=off] .pixel-wave i{animation:none!important}
 .learning-arcade[data-motion=off] .pixel-fx-layer{display:none}
 @media(prefers-reduced-motion:reduce){.learning-arcade .pixel-fx-layer{display:none}.learning-arcade .pixel-wave i{animation:none!important}}
+
+/* Character skills: role-specific silhouettes and optional companion cursor. */
+.learning-arcade .pixel-fx-burst[data-skill=shield] .pixel-fx-ring{border-radius:4px 4px 45% 45%;border-width:4px}
+.learning-arcade .pixel-fx-burst[data-skill=slash] .pixel-fx-ring{width:52px;height:12px;left:-26px;top:-6px;border-width:0 0 4px;transform:rotate(-28deg);animation:pixel-slash .55s ease-out both}
+.learning-arcade .pixel-fx-burst[data-skill=rune] .pixel-fx-ring{border-style:dashed;border-radius:50%;outline:2px dotted var(--fx-accent);outline-offset:5px}
+.learning-arcade .pixel-fx-burst[data-skill=seal] .pixel-fx-ring{border:5px double var(--fx-color);border-radius:2px;outline:1px solid var(--fx-accent)}
+.learning-arcade .pixel-fx-burst[data-skill=leaf] .pixel-fx-dot{width:8px;height:5px;border-radius:5px 0;box-shadow:2px 1px #658d63}
+.learning-arcade .pixel-fx-burst[data-travel=true] .pixel-fx-ring{width:48px;height:48px;left:-24px;top:-24px;animation-duration:.72s}
+.learning-arcade .pixel-fx-burst[data-travel=true] .pixel-fx-label{font-size:.9rem}
+.learning-arcade .pixel-fx-burst[data-kind=listen]:not([data-travel=true]) .pixel-fx-ring,.learning-arcade .pixel-fx-burst[data-kind=speak]:not([data-travel=true]) .pixel-fx-ring{border:2px solid var(--fx-color);border-radius:50%;outline:none;width:24px;height:24px;left:-12px;top:-12px;animation:fx-ring .65s ease-out both}
+@keyframes pixel-slash{0%{transform:rotate(-35deg) scaleX(.15);opacity:1}65%{transform:rotate(-35deg) scaleX(2.5);opacity:1}100%{transform:rotate(-35deg) scaleX(3.2);opacity:0}}
+.learning-arcade .pixel-cursor-settings{display:flex;gap:.5rem;align-items:center;min-height:44px;color:var(--text-muted);font-size:.85rem}
+.learning-arcade .pixel-character-cursor{display:none;position:fixed;left:0;top:0;width:34px;height:39px;pointer-events:none;z-index:110;will-change:transform;filter:drop-shadow(1px 2px 1px #30243e55)}
+.learning-arcade .pixel-character-cursor[data-visible=true]{display:block}
+.learning-arcade .pixel-character-cursor[data-cast=true] .pixel-actor{animation:pixel-cursor-cast .32s steps(4,end) both}
+@keyframes pixel-cursor-cast{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-7px) rotate(-12deg) scale(1.12)}100%{transform:translateY(0) rotate(0)}}
+.learning-arcade[data-motion=off] .pixel-character-cursor{display:none!important}
+@media(prefers-reduced-motion:reduce),(hover:none),(pointer:coarse){.learning-arcade .pixel-character-cursor,.learning-arcade .pixel-cursor-settings{display:none!important}}
