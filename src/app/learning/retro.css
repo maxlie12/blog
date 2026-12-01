@@ -211,3 +211,19 @@
 .learning-arcade .study-trial-results section{padding:.6rem;border:1px solid var(--border);min-width:0}
 .learning-arcade .study-trial-results p{font-size:.85rem;margin:.3rem 0}
 @media(max-width:600px){.learning-arcade .study-strategy-grid,.learning-arcade .study-trial-results{grid-template-columns:1fr}}
+
+/* Learning-first presentation: controls are available but never block the lesson. */
+.learning-arcade .cozy-settings-link{display:inline-flex;min-height:44px;align-items:center;color:#ffe4a2;font-size:.86rem;text-underline-offset:4px}
+.learning-arcade .cozy-appearance{scroll-margin-top:90px;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border)}
+.learning-arcade .cozy-appearance>h2{font-size:1rem;margin:0 0 .65rem;color:var(--text-muted)}
+.learning-arcade .cozy-pixel-options{border:1px solid var(--border);border-radius:6px;padding:.6rem .8rem;background:var(--surface-raised);margin-bottom:.7rem}
+.learning-arcade .cozy-pixel-options summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.learning-arcade .cozy-appearance .retro-mode button{color:var(--text);background:var(--surface);border-color:var(--border)}
+.learning-arcade .cozy-appearance .retro-mode button[aria-pressed=true]{background:var(--butter);color:var(--butter-ink)}
+.learning-arcade .cozy-appearance .retro-hero{margin-top:1.1rem;box-shadow:none}
+.learning-arcade .cozy-appearance .retro-hero-copy h2{font-family:var(--font-geist-mono),monospace;color:#ffe0a3;font-size:clamp(1.2rem,3vw,1.8rem);margin:.4rem 0}
+.learning-arcade .pixel-fx-dot{animation-duration:.4s}
+.learning-arcade .pixel-fx-ring{animation-duration:.36s;box-shadow:none}
+.learning-arcade .pixel-fx-burst[data-travel=true] .pixel-fx-ring{width:24px;height:24px;left:-12px;top:-12px;animation-duration:.4s}
+.learning-arcade .pixel-fx-burst[data-kind=complete] .pixel-fx-dot,.learning-arcade .pixel-fx-burst[data-kind=success] .pixel-fx-dot{animation-duration:.55s}
+.learning-arcade .pixel-fx-label{animation-duration:.6s}
