@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {isFxKind} from "@/lib/learningFx";
 import {createPixelAudio,parsePixelAudio,PIXEL_TRACKS,type PixelAudio,type PixelTrackId} from "@/lib/pixelAudio";
 
 export function PixelSoundscape(){
@@ -21,12 +22,12 @@ export function PixelSoundscape(){
  useEffect(()=>{
   function pause(){generation.current++;blocked.current=true;engine.current?.silence();setPlaying(false);setEnabledFx(false);}
   function hidden(){if(document.hidden)pause();}
-  function click(e:MouseEvent){if(blocked.current||!enabledFx||!e.isTrusted||!(e.target instanceof Element))return;const control=e.target.closest("button,a,summary,[role=button],input[type=checkbox],input[type=radio],select");if(control&&control.closest(".learning-arcade")&&!control.closest(".pixel-soundscape")&&!control.matches(":disabled,[aria-disabled=true]"))engine.current?.click();}
+  function click(e:Event){const kind=(e as CustomEvent<unknown>).detail;if(!blocked.current&&enabledFx&&isFxKind(kind))engine.current?.click(kind);}
   document.addEventListener("play",pause,true);
   document.addEventListener("study-voice-start",pause);
   document.addEventListener("visibilitychange",hidden);
-  document.addEventListener("click",click);
-  return ()=>{document.removeEventListener("play",pause,true);document.removeEventListener("study-voice-start",pause);document.removeEventListener("visibilitychange",hidden);document.removeEventListener("click",click);};
+  document.addEventListener("pixel-fx-sound",click);
+  return ()=>{document.removeEventListener("play",pause,true);document.removeEventListener("study-voice-start",pause);document.removeEventListener("visibilitychange",hidden);document.removeEventListener("pixel-fx-sound",click);};
  },[enabledFx]);
  useEffect(()=>()=>{generation.current++;engine.current?.dispose();engine.current=null;},[]);
  async function unlock(){
