@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { PixelWave } from "@/components/PixelWave";
 import { emitLearningFx, scoreFx } from "@/lib/learningFx";
 import { SpeakingRecorder } from "@/components/SpeakingRecorder";
 import {
@@ -178,6 +179,7 @@ export function LabPlayer({ lesson, rate, onRate }: { lesson: LabLesson; rate: n
   const [line, setLine] = useState<number | null>(null);
   const [plays, setPlays] = useState(0);
   const [failed, setFailed] = useState(false);
+  const [audioPlaying,setAudioPlaying]=useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   useEffect(() => stopSpeech, []);
   useEffect(() => { if (audioRef.current) audioRef.current.playbackRate = rate; }, [rate]);
@@ -185,8 +187,9 @@ export function LabPlayer({ lesson, rate, onRate }: { lesson: LabLesson; rate: n
   if (lesson.audioUrl) {
     return (
       <div className="ll-player">
+        <PixelWave active={audioPlaying}/>
         <audio ref={audioRef} controls preload="none" src={lesson.audioUrl} aria-label={`Audio bài ${lesson.title}`}
-          onPlay={(event) => { event.currentTarget.playbackRate = rate; setPlays((n) => n + 1); }} onError={() => setFailed(true)} />
+          onPlay={(event) => { event.currentTarget.playbackRate = rate; setPlays((n) => n + 1); setAudioPlaying(true); }} onPause={()=>setAudioPlaying(false)} onEnded={()=>setAudioPlaying(false)} onError={() => {setFailed(true);setAudioPlaying(false);}} />
         <RatePicker rate={rate} onRate={onRate} />
         <p className="ll-note" aria-live="polite">
           {failed ? <>Không tải được audio từ VOA. </> : plays ? `Đã nghe ${plays} lần · ` : "Giọng thật của VOA (Anh-Mỹ, không đổi được) · "}
@@ -200,6 +203,7 @@ export function LabPlayer({ lesson, rate, onRate }: { lesson: LabLesson; rate: n
   const playing = line !== null;
   return (
     <div className="ll-player">
+      <PixelWave active={playing}/>
       <div className="ll-player__row">
         {playing ? (
           <button type="button" className="button button--primary" onClick={() => { stopSpeech(); setLine(null); }}>Dừng</button>
