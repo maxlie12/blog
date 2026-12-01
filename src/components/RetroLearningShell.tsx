@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LearningInstall } from "./LearningInstall";
+import { PixelLearningFx } from "./PixelLearningFx";
 import { PixelSoundscape } from "./PixelSoundscape";
 import { PixelActor, PixelWeather, PIXEL_ROLES, ROLE_NAMES, type PixelRole } from "./PixelActors";
 import { useEffect, useState, type ReactNode } from "react";
@@ -55,6 +56,7 @@ export function RetroLearningShell({children}:{children:ReactNode}) {
   </svg><PixelWeather/><div className="pixel-hero-companion"><PixelActor role={role}/></div></div></section>}
   <nav className="retro-nav" aria-label="Điều hướng Max Learning">{NAV.map(item=><Link key={item.href} href={item.href} aria-current={item.href==="/learning"?home?"page":undefined:!item.href.includes("#")&&pathname?.startsWith(item.href)?"page":undefined}><RetroIcon name={item.glyph}/>{item.label}</Link>)}</nav>
   <PixelSoundscape/>
+  <PixelLearningFx/>
   {home&&<><details className="pixel-character-menu"><summary>Nhân vật đồng hành · {ROLE_NAMES[role]}</summary><div className="pixel-character-grid">{PIXEL_ROLES.map(id=><button key={id} type="button" aria-pressed={role===id} onClick={()=>{setRole(id);try{localStorage.setItem("max-learning-role",id);}catch{}}}><PixelActor role={id}/>{ROLE_NAMES[id]}</button>)}</div><label className="pixel-motion-toggle"><input type="checkbox" checked={motion} onChange={e=>{const next=e.target.checked;setMotion(next);try{localStorage.setItem("max-learning-motion",next?"on":"off");}catch{}}}/> Hiệu ứng chuyển động</label></details><LearningInstall/></>}
   {children}
  </div>;
