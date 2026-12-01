@@ -23,7 +23,7 @@ export default async function LearningPage() {
   return (
     <div className="learning-page retro-home">
       <header className="section-page__header">
-        <h2>Nhiệm vụ hôm nay</h2>
+        <h2>Bài học hôm nay</h2>
         <p>Tiếng Anh học ở Phòng nghe: mỗi ngày một bài mới, cùng 6 bước từ vựng → nghe → đọc → viết → nói → kết quả, có chấm điểm. Tiếng Trung ở thẻ bên dưới. Có thể dừng và quay lại lúc rảnh; không có bài bù bắt buộc.</p>
       </header>
 
