@@ -237,10 +237,11 @@ function StoryWorkshop({lesson,lang}: {lesson:ExploreLesson;lang:ExploreLanguage
   const rules=DRAFT_RULES[lang].filter(r=>r.pattern.test(draft)).slice(0,4);
   const practiceList=Object.entries(practiceWords).sort((a,b)=>b[1]-a[1]).slice(0,8);
   function markPractice(term:string){
+    const time=Date.now();
     setPracticeWords(old=>({...old,[term]:(old[term]??0)+1}));
     const hint=known.find(h=>h.term===term);
-    if(hint)setReviewCards(old=>({...old,[term]:old[term]??{...hint,stage:0,due:Date.now(),misses:0,hits:0,uses:[]}}));
-    setNow(Date.now());
+    if(hint)setReviewCards(old=>({...old,[term]:old[term]??{...hint,stage:0,due:time,misses:0,hits:0,uses:[]}}));
+    setNow(time);
   }
   function gradeReview(card:ReviewCard,remembered:boolean){
     const time=Date.now();
@@ -251,8 +252,9 @@ function StoryWorkshop({lesson,lang}: {lesson:ExploreLesson;lang:ExploreLanguage
     setReviewCards(old=>Object.fromEntries(Object.entries(old).map(([term,card])=>[term,hasDraftTerm(draft,term,lang)&&!card.uses.includes(lesson.id)?{...card,uses:[...card.uses,lesson.id].slice(-60)}:card])));
   }
   function importLegacyTerms(){
+    const time=Date.now();
     const oldTerms=Object.keys(practiceWords);
-    setReviewCards(old=>{const next={...old};for(const term of oldTerms){const hint=known.find(h=>h.term===term);if(hint&&!next[term])next[term]={...hint,stage:0,due:Date.now(),misses:0,hits:0,uses:[]};}return next;});setNow(Date.now());
+    setReviewCards(old=>{const next={...old};for(const term of oldTerms){const hint=known.find(h=>h.term===term);if(hint&&!next[term])next[term]={...hint,stage:0,due:time,misses:0,hits:0,uses:[]};}return next;});setNow(time);
   }
   const branchStarters=effectiveBranch==="partner"?(en?["They decided to work together because...","If they could build mutual trust, ..."]:["他们决定一起...","如果我们一起合作，..."]):effectiveBranch==="emotion"?(en?["For the first time, she felt...","Although he was worried, ..."]:["她觉得...","虽然他很担心，但是..."]):effectiveBranch==="challenge"?(en?["However, something unexpected happened...","Despite the difficulties, ..."]:["可是，...","虽然...，但是..."]):effectiveBranch==="own"?(en?["Meanwhile, ...","What nobody expected was..."]:["突然，...","没想到..."]):effectiveBranch==="choice"?(en?["After thinking for a moment, ...","Instead of giving up, ..."]:["后来，...","他决定..."]):starters;
   const [hintMode,setHintMode]=useState("context");
