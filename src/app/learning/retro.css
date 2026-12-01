@@ -76,3 +76,20 @@
  .learning-arcade .retro-nav .retro-icon { width:23px;height:23px; }
 }
 @media(prefers-reduced-motion:reduce){.learning-arcade *{scroll-behavior:auto!important}.learning-arcade :is(.button,.ll-chip,.retro-nav a):active{transform:none}}
+
+/* Pixel artwork scales without antialiasing and without remote asset requests. */
+.learning-arcade .pixel-story-art {display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.learning-arcade .retro-brand .retro-icon {color:#f7d896}
+.learning-arcade .retro-install {border:2px solid var(--retro-ink);background:var(--surface);padding:.7rem .9rem;margin-bottom:1rem;border-radius:6px}
+.learning-arcade .retro-install summary {min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:750}
+.learning-arcade .retro-install p {margin:.35rem 0}
+.learning-arcade .retro-install small {color:var(--text-muted)}
+@media(max-width:600px) {
+ .learning-arcade {padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));}
+ .learning-arcade .retro-nav {position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;gap:3px;padding:.35rem max(.4rem,env(safe-area-inset-right,0px)) calc(.35rem + env(safe-area-inset-bottom,0px)) max(.4rem,env(safe-area-inset-left,0px));background:var(--retro-deep);border-top:2px solid var(--retro-ink)}
+ .learning-arcade .retro-nav a {min-height:56px;box-shadow:none}
+ .learning-arcade .retro-nav a[aria-current="page"] {outline-offset:-3px}
+}
+@media(display-mode:standalone) {
+ .learning-arcade {margin-top:env(safe-area-inset-top,0px)}
+}
