@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LearningInstall } from "./LearningInstall";
+import { StudyModeTrial } from "./StudyModeTrial";
+import type { StudyMode } from "@/lib/studyModeTrial";
 import { PixelCharacterCursor } from "./PixelCharacterCursor";
 import { PixelLearningFx } from "./PixelLearningFx";
 import { PixelSoundscape } from "./PixelSoundscape";
@@ -30,15 +32,18 @@ export function RetroLearningShell({children}:{children:ReactNode}) {
  const [mode,setMode]=useState<"8"|"16">("16");
  const [role,setRole]=useState<PixelRole>("knight");
  const [motion,setMotion]=useState(true);
- useEffect(()=>{const timer=window.setTimeout(()=>{try{const saved=localStorage.getItem("max-learning-retro");if(saved==="8"||saved==="16")setMode(saved);const character=localStorage.getItem("max-learning-role") as PixelRole;if(PIXEL_ROLES.includes(character))setRole(character);setMotion(localStorage.getItem("max-learning-motion")!=="off");}catch{}},0);return()=>window.clearTimeout(timer);},[]);
+ const [studyMode,setStudyMode]=useState<StudyMode>("immersive");
+ useEffect(()=>{const timer=window.setTimeout(()=>{try{const saved=localStorage.getItem("max-learning-retro");if(saved==="8"||saved==="16")setMode(saved);const character=localStorage.getItem("max-learning-role") as PixelRole;if(PIXEL_ROLES.includes(character))setRole(character);setMotion(localStorage.getItem("max-learning-motion")!=="off");setStudyMode(localStorage.getItem("max-learning-study-mode")==="focus"?"focus":"immersive");}catch{}},0);return()=>window.clearTimeout(timer);},[]);
+ function chooseStudyMode(next:StudyMode){setStudyMode(next);try{localStorage.setItem("max-learning-study-mode",next);}catch{}}
  function choose(next:"8"|"16"){setMode(next);try{localStorage.setItem("max-learning-retro",next);}catch{}}
  if(pathname?.startsWith("/learning/world")||pathname?.startsWith("/learning/village"))return <>{children}</>;
  const home=pathname==="/learning";
- return <div className="learning-arcade" data-role={role} data-retro={mode} data-motion={motion?"on":"off"}>
+ return <div className="learning-arcade" data-role={role} data-retro={mode} data-study-mode={studyMode} data-motion={motion&&studyMode==="immersive"?"on":"off"}>
   <header className="retro-top"><Link href="/learning" className="retro-brand"><RetroIcon name="book"/> MAX LEARNING</Link>
     <div className="retro-mode" role="group" aria-label="Phong cách pixel"><button type="button" aria-pressed={mode==="8"} onClick={()=>choose("8")}>8-BIT</button><button type="button" aria-pressed={mode==="16"} onClick={()=>choose("16")}>16-BIT</button></div>
   </header>
-  {home&&<section className="retro-hero"><div className="retro-hero-copy"><span className="retro-kicker">✦ DAILY LEARNING QUEST</span><h1>Mỗi ngày,<br/>một cuộc phiêu lưu.</h1><p>English · 中文 — nghe, đọc, nói, viết và khám phá thế giới qua câu chuyện.</p><span className="retro-kicker">CHỌN MỘT BÀI · HỌC THEO NHỊP CỦA BẠN</span></div>
+  <div className="study-mode-picker" role="group" aria-label="Chế độ học"><button type="button" aria-pressed={studyMode==="immersive"} onClick={()=>chooseStudyMode("immersive")}>Immersive · thế giới RPG</button><button type="button" aria-pressed={studyMode==="focus"} onClick={()=>chooseStudyMode("focus")}>Focus · tập trung</button></div>
+  {home&&studyMode==="immersive"&&<section className="retro-hero"><div className="retro-hero-copy"><span className="retro-kicker">✦ DAILY LEARNING QUEST</span><h1>Mỗi ngày,<br/>một cuộc phiêu lưu.</h1><p>English · 中文 — nghe, đọc, nói, viết và khám phá thế giới qua câu chuyện.</p><span className="retro-kicker">CHỌN MỘT BÀI · HỌC THEO NHỊP CỦA BẠN</span></div>
   <div className="pixel-hero-scene"><svg className="retro-hero-art" viewBox="0 0 160 96" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" aria-hidden="true">
     <rect width="160" height="96" fill="#654a77"/><path fill="#94709b" d="M0 12h160v15H0z"/><path fill="#d38ba5" d="M0 27h160v16H0z"/><path fill="#f5b490" d="M0 43h160v15H0z"/>
     <path fill="#ffdf9a" d="M109 13h20v4h6v6h4v18h-4v6h-6v4h-20v-4h-6v-6h-4V23h4v-6h6z"/>
@@ -56,10 +61,8 @@ export function RetroLearningShell({children}:{children:ReactNode}) {
     <g className="pixel-sparkles" fill="#fff0c9"><path d="M8 11h4v4H8zM50 9h3v3h-3zM143 18h3v3h-3zM12 32h2v2h-2z"/></g>
   </svg><PixelWeather/><div className="pixel-hero-companion"><PixelActor role={role}/></div></div></section>}
   <nav className="retro-nav" aria-label="Điều hướng Max Learning">{NAV.map(item=><Link key={item.href} href={item.href} aria-current={item.href==="/learning"?home?"page":undefined:!item.href.includes("#")&&pathname?.startsWith(item.href)?"page":undefined}><RetroIcon name={item.glyph}/>{item.label}</Link>)}</nav>
-  <PixelSoundscape/>
-  <PixelLearningFx pathname={pathname??"/learning"}/>
-  <PixelCharacterCursor role={role}/>
-  {home&&<><details className="pixel-character-menu"><summary>Nhân vật đồng hành · {ROLE_NAMES[role]}</summary><div className="pixel-character-grid">{PIXEL_ROLES.map(id=><button key={id} type="button" aria-pressed={role===id} onClick={()=>{setRole(id);try{localStorage.setItem("max-learning-role",id);}catch{}}}><PixelActor role={id}/>{ROLE_NAMES[id]}</button>)}</div><label className="pixel-motion-toggle"><input type="checkbox" checked={motion} onChange={e=>{const next=e.target.checked;setMotion(next);try{localStorage.setItem("max-learning-motion",next?"on":"off");}catch{}}}/> Hiệu ứng chuyển động</label></details><LearningInstall/></>}
+  {studyMode==="immersive"&&<><PixelSoundscape/><PixelLearningFx pathname={pathname??"/learning"}/><PixelCharacterCursor role={role}/></>}
+  {home&&<><StudyModeTrial mode={studyMode} onMode={chooseStudyMode}/>{studyMode==="immersive"&&<details className="pixel-character-menu"><summary>Nhân vật đồng hành · {ROLE_NAMES[role]}</summary><div className="pixel-character-grid">{PIXEL_ROLES.map(id=><button key={id} type="button" aria-pressed={role===id} onClick={()=>{setRole(id);try{localStorage.setItem("max-learning-role",id);}catch{}}}><PixelActor role={id}/>{ROLE_NAMES[id]}</button>)}</div><label className="pixel-motion-toggle"><input type="checkbox" checked={motion} onChange={e=>{const next=e.target.checked;setMotion(next);try{localStorage.setItem("max-learning-motion",next?"on":"off");}catch{}}}/> Hiệu ứng chuyển động</label></details>}<LearningInstall/></>}
   {children}
  </div>;
 }
