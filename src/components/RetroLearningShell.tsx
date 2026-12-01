@@ -1,0 +1,49 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+
+const PIXELS = {"home":["00011000","00122100","01222210","12222221","01111110","01233210","01233210","01111110"],"listen":["00111100","01122110","11000011","11000011","13000031","13000031","13000031","01000010"],"book":["00011000","11111111","12211221","12211221","12211221","12211221","11111111","00011000"],"speak":["00011000","00122100","00122100","10122101","10111101","01111110","00011000","00111100"],"review":["00111100","01122210","11122221","12223221","12232221","12322221","01222210","00111100"]} as const;
+type Glyph = keyof typeof PIXELS;
+export function RetroIcon({name}: {name:Glyph}) {
+  const colors = ["transparent","#392b45","#eeb964","#fff2d8"];
+  return <svg className="retro-icon" viewBox="0 0 8 8" shapeRendering="crispEdges" aria-hidden="true">{PIXELS[name].flatMap((row,y)=>Array.from(row,(cell,x)=>cell==="0"?null:<rect key={x+":"+y} x={x} y={y} width="1" height="1" fill={colors[Number(cell)]}/>))}</svg>;
+}
+const NAV: {href:string;label:string;glyph:Glyph}[] = [
+ {href:"/learning",label:"Trang chủ",glyph:"home"},
+ {href:"/learning/listening",label:"Phòng nghe",glyph:"listen"},
+ {href:"/learning/explore",label:"Thư viện",glyph:"book"},
+ {href:"/learning/speaking",label:"Phòng nói",glyph:"speak"},
+ {href:"/learning#learning-progress",label:"Tiến độ",glyph:"review"},
+];
+export function RetroLearningShell({children}:{children:ReactNode}) {
+ const pathname=usePathname();
+ const [mode,setMode]=useState<"8"|"16">("16");
+ useEffect(()=>{try{const saved=localStorage.getItem("max-learning-retro");if(saved==="8"||saved==="16")setMode(saved);}catch{}},[]);
+ function choose(next:"8"|"16"){setMode(next);try{localStorage.setItem("max-learning-retro",next);}catch{}}
+ if(pathname?.startsWith("/learning/world")||pathname?.startsWith("/learning/village"))return <>{children}</>;
+ const home=pathname==="/learning";
+ return <div className="learning-arcade" data-retro={mode}>
+  <header className="retro-top"><Link href="/learning" className="retro-brand"><RetroIcon name="book"/> MAX LEARNING</Link>
+    <div className="retro-mode" role="group" aria-label="Phong cách pixel"><button type="button" aria-pressed={mode==="8"} onClick={()=>choose("8")}>8-BIT</button><button type="button" aria-pressed={mode==="16"} onClick={()=>choose("16")}>16-BIT</button></div>
+  </header>
+  {home&&<section className="retro-hero"><div className="retro-hero-copy"><span className="retro-kicker">✦ DAILY LEARNING QUEST</span><h1>Mỗi ngày,<br/>một cuộc phiêu lưu.</h1><p>English · 中文 — nghe, đọc, nói, viết và khám phá thế giới qua câu chuyện.</p><span className="retro-kicker">CHỌN MỘT BÀI · HỌC THEO NHỊP CỦA BẠN</span></div>
+  <svg className="retro-hero-art" viewBox="0 0 160 96" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" aria-hidden="true">
+    <rect width="160" height="96" fill="#654a77"/><path fill="#94709b" d="M0 12h160v15H0z"/><path fill="#d38ba5" d="M0 27h160v16H0z"/><path fill="#f5b490" d="M0 43h160v15H0z"/>
+    <path fill="#ffdf9a" d="M109 13h20v4h6v6h4v18h-4v6h-6v4h-20v-4h-6v-6h-4V23h4v-6h6z"/>
+    <path fill="#826289" d="M0 60h12V48h12V37h9V27h12v12h12v10h9v12h16V49h12V39h10v-8h10v12h12v9h10v11h24v33H0z"/>
+    <path fill="#4d536b" d="M0 67h22V53h10v-7h9v12h13v9h19V56h12V48h9v8h12v12h13V52h12v-9h10v10h10v12h9v31H0z"/>
+    <path fill="#426452" d="M0 75h15v-8h25v8h25v-7h24v7h22v-7h29v7h20v21H0z"/>
+    <path fill="#74936d" d="M0 79h160v5H0z"/><path fill="#af785d" d="M0 84h160v12H0z"/><path fill="#d49a72" d="M0 84h160v3H0z"/>
+    <g fill="#392b45"><path d="M0 0h160v4H0zM0 0h5v96H0zM155 0h5v96h-5zM77 0h5v84h-5zM0 40h160v4H0z"/></g>
+    <path fill="#382b45" d="M18 60h26v4h5v20H13V64h5z"/><path fill="#c78b65" d="M19 64h8v16h-8z"/><path fill="#ecd99e" d="M28 66h7v14h-7z"/><path fill="#819b77" d="M36 62h7v18h-7z"/>
+    <path fill="#392b45" d="M62 33h20v4h7v7h4v22h-5v6H56v-6h-4V44h4v-7h6z"/><path fill="#9a593f" d="M62 37h20v4h7v17h-5V48H66v12H56V44h6z"/><path fill="#f4c49c" d="M64 48h20v16H64z"/><path fill="#392b45" d="M68 53h3v5h-3zM79 53h3v5h-3z"/><path fill="#df8a76" d="M73 61h5v2h-5z"/>
+    <path fill="#e5d6c9" d="M57 45h4v18h-4zM88 45h4v18h-4zM61 36h27v4H61z"/><path fill="#bc785e" d="M55 66h38v18H55z"/>
+    <path fill="#392b45" d="M48 70h22v3h11v-3h22v17H48z"/><path fill="#fff0c9" d="M50 72h20v3h5v10H50zM79 75h4v-3h18v13H79z"/><path fill="#bb9271" d="M54 77h13v1H54zM84 77h13v1H84zM54 81h13v1H54zM84 81h13v1H84z"/>
+    <path fill="#392b45" d="M119 70h5v5h9v-5h5v7h4v7h-27v-7h4z"/><path fill="#fff1d4" d="M121 73h3v5h9v-5h3v6h4v5h-23v-5h4z"/><path fill="#b67c54" d="M122 76h3v3h-3zM133 76h3v3h-3z"/><path fill="#392b45" d="M123 80h2v2h-2zM134 80h2v2h-2z"/>
+    <path fill="#fff0c9" d="M8 11h4v4H8zM50 9h3v3h-3zM143 18h3v3h-3zM12 32h2v2h-2z"/>
+  </svg></section>}
+  <nav className="retro-nav" aria-label="Điều hướng Max Learning">{NAV.map(item=><Link key={item.href} href={item.href} aria-current={item.href==="/learning"?home?"page":undefined:!item.href.includes("#")&&pathname?.startsWith(item.href)?"page":undefined}><RetroIcon name={item.glyph}/>{item.label}</Link>)}</nav>
+  {children}
+ </div>;
+}
