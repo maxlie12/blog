@@ -63,3 +63,22 @@
 .lessonBody h3,.lessonBody p{margin:0}
 .scene{min-height:8rem;font-size:3.5rem;margin-block:.5rem}
 @media(max-width:480px){.lessonCard{grid-template-columns:3rem minmax(0,1fr);gap:.65rem;padding:.75rem}.lessonIcon{height:3rem;font-size:1.6rem}.librarySection,.today{padding:.85rem}}
+
+
+/* Pixel editions inherit their palette from the learning route shell. */
+:global(.learning-arcade) .today,
+:global(.learning-arcade) .librarySection,
+:global(.learning-arcade) .voicePanel {border:2px solid var(--retro-ink);border-radius:7px;box-shadow:0 3px 0 var(--retro-shadow);background:var(--surface)}
+:global(.learning-arcade) .today {border-top:7px solid #d3a04c;background:var(--butter)}
+:global(.learning-arcade) .lessonCard {border:2px solid var(--retro-ink);border-radius:6px;background:var(--surface-raised);box-shadow:0 2px 0 var(--retro-shadow)}
+:global(.learning-arcade) .lessonIcon,
+:global(.learning-arcade) .scene {border:2px solid #694e68;border-radius:4px;background:linear-gradient(180deg,#9b78b0 0 30%,#ecb0ae 30% 55%,#f8d49e 55% 72%,#7b9e78 72% 86%,#55715e 86%);color:#30243e;text-shadow:1px 2px #fff3}
+:global(.learning-arcade) .lessonBody h3 {font-weight:800}
+:global(.learning-arcade) .paper {border:2px solid #937b66!important;border-radius:5px!important;box-shadow:4px 4px 0 #c0a183!important}
+:global(.learning-arcade) .paper p {line-height:1.85}
+:global(.learning-arcade) .person {border:1px solid var(--retro-ink);border-radius:5px;background:var(--surface-raised)}
+:global(.learning-arcade[data-retro="8"]) .today,
+:global(.learning-arcade[data-retro="8"]) .librarySection,
+:global(.learning-arcade[data-retro="8"]) .lessonCard,
+:global(.learning-arcade[data-retro="8"]) .lessonIcon,
+:global(.learning-arcade[data-retro="8"]) .scene {border-radius:0}
