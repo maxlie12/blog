@@ -76,3 +76,138 @@
  .learning-arcade .retro-nav .retro-icon { width:23px;height:23px; }
 }
 @media(prefers-reduced-motion:reduce){.learning-arcade *{scroll-behavior:auto!important}.learning-arcade :is(.button,.ll-chip,.retro-nav a):active{transform:none}}
+
+/* Pixel artwork scales without antialiasing and without remote asset requests. */
+.learning-arcade .pixel-story-art {display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.learning-arcade .retro-brand .retro-icon {color:#f7d896}
+.learning-arcade .retro-install {border:2px solid var(--retro-ink);background:var(--surface);padding:.7rem .9rem;margin-bottom:1rem;border-radius:6px}
+.learning-arcade .retro-install summary {min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:750}
+.learning-arcade .retro-install p {margin:.35rem 0}
+.learning-arcade .retro-install small {color:var(--text-muted)}
+@media(max-width:600px) {
+ .learning-arcade {padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));}
+ .learning-arcade .retro-nav {position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;gap:3px;padding:.35rem max(.4rem,env(safe-area-inset-right,0px)) calc(.35rem + env(safe-area-inset-bottom,0px)) max(.4rem,env(safe-area-inset-left,0px));background:var(--retro-deep);border-top:2px solid var(--retro-ink)}
+ .learning-arcade .retro-nav a {min-height:56px;box-shadow:none}
+ .learning-arcade .retro-nav a[aria-current="page"] {outline-offset:-3px}
+}
+@media(display-mode:standalone) {
+ .learning-arcade {margin-top:env(safe-area-inset-top,0px)}
+}
+
+/* Living pixel world — composited decoration, never intercepts learning input. */
+.learning-arcade .pixel-hero-scene,.learning-arcade .pixel-story-frame{position:relative;overflow:hidden;min-width:0;width:100%;height:100%;isolation:isolate}
+.learning-arcade .pixel-hero-scene .retro-hero-art{width:100%;height:100%;min-height:180px;display:block}
+.learning-arcade .pixel-story-frame .pixel-story-art{width:100%;height:100%;display:block}
+.learning-arcade .pixel-weather,.learning-arcade .pixel-scene-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.learning-arcade .pixel-weather i{position:absolute;top:-10%;width:6px;height:4px;background:#e0ab62;box-shadow:2px 2px #a45e57;animation:pixel-fall 12s linear infinite;opacity:.85}
+.learning-arcade .pixel-weather i:nth-child(3n){background:#f2d09a}
+.learning-arcade .pixel-weather--stars i{width:3px;height:3px;top:20%;background:#fff0b6;box-shadow:0 0 0 1px #f2c979;animation-name:pixel-twinkle;animation-timing-function:steps(3,end)}
+.learning-arcade .pixel-weather--stars i:nth-child(even){top:45%}
+.learning-arcade .pixel-weather--steam i{left:66%!important;top:48%;width:3px;height:6px;box-shadow:none;background:#f7e4c9;animation-name:pixel-steam;animation-duration:4s!important}
+.learning-arcade .pixel-weather--rain i{width:2px;height:12px;background:#c4d3ed;box-shadow:none}
+.learning-arcade .pixel-actor{display:block;width:100%;height:100%;image-rendering:pixelated}
+.learning-arcade .pixel-actor-body{animation:pixel-bob 2.4s steps(2,end) infinite;transform-origin:center bottom}
+.learning-arcade .pixel-hero-companion{position:absolute;bottom:4%;right:8%;width:clamp(36px,16%,92px);aspect-ratio:32/36;pointer-events:none}
+.learning-arcade .pixel-scene-layer>.pixel-actor{position:absolute;right:10%;bottom:3%;width:23%;height:auto}
+.learning-arcade .pixel-drift{animation:pixel-drift 26s linear infinite}
+.learning-arcade .pixel-sparkles{animation:pixel-twinkle 6s steps(3,end) infinite}
+@keyframes pixel-fall{0%{transform:translate3d(0,-8px,0) rotate(0);opacity:0}8%{opacity:.9}55%{transform:translate3d(20px,75px,0) rotate(90deg)}100%{transform:translate3d(-12px,240px,0) rotate(240deg);opacity:0}}
+@keyframes pixel-drift{0%,100%{transform:translateX(-10px)}50%{transform:translateX(9px)}}
+@keyframes pixel-twinkle{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes pixel-steam{0%{transform:translateY(0);opacity:0}25%{opacity:.7}100%{transform:translate(6px,-38px);opacity:0}}
+@keyframes pixel-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.learning-arcade :is(.pixel-soundscape,.pixel-character-menu){padding:.85rem 1rem;background:var(--surface);border:2px solid var(--retro-ink);box-shadow:0 3px 0 var(--retro-shadow);border-radius:6px;margin-bottom:1rem}
+.learning-arcade .pixel-radio-top{display:flex;align-items:center;gap:.75rem;min-width:0}
+.learning-arcade .pixel-radio-top>div:nth-child(2){display:grid;gap:.2rem;flex:1;min-width:0}
+.learning-arcade .pixel-radio-top small{font:700 .65rem var(--font-geist-mono),monospace;color:var(--text-muted)}
+.learning-arcade .pixel-radio-top strong{font-size:1rem;overflow-wrap:anywhere}
+.learning-arcade .pixel-radio-top button,.learning-arcade .pixel-radio-controls button,.learning-arcade .pixel-character-grid button{min-height:44px;padding:.45rem .75rem;border:2px solid var(--retro-ink);border-radius:4px;background:var(--butter);color:var(--text);font-weight:750}
+.learning-arcade .pixel-radio-art{width:45px;height:45px;flex:none;display:flex;align-items:end;justify-content:center;gap:3px;padding:8px;background:#392b45;border:2px solid #85698a}
+.learning-arcade .pixel-radio-art i{width:4px;height:45%;background:#f5cf83}
+.learning-arcade .pixel-radio-art i:nth-child(2n){height:75%;background:#9ed2ac}
+.learning-arcade .pixel-radio-art i:nth-child(3n){height:95%;background:#e6a4ab}
+.learning-arcade [data-playing=true] .pixel-radio-art i{animation:pixel-meter .95s steps(4,end) infinite alternate;transform-origin:bottom}
+.learning-arcade [data-playing=true] .pixel-radio-art i:nth-child(2n){animation-delay:-.4s}
+@keyframes pixel-meter{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
+.learning-arcade :is(.pixel-soundscape,.pixel-character-menu) summary{cursor:pointer;min-height:44px;padding-block:.65rem;font-weight:700}
+.learning-arcade .pixel-radio-controls{display:grid;gap:.65rem}
+.learning-arcade .pixel-radio-controls label{display:grid;gap:.3rem;font-size:.9rem}
+.learning-arcade .pixel-radio-controls select{width:100%;min-height:44px;background:var(--surface-raised);color:var(--text);border:1px solid var(--border)}
+.learning-arcade .pixel-radio-controls p{font-size:.82rem;color:var(--text-muted);margin:0}
+.learning-arcade .pixel-character-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}
+.learning-arcade .pixel-character-grid button{min-width:0;display:grid;justify-items:center;gap:.35rem;padding:.4rem;font-size:.73rem;text-align:center;overflow-wrap:anywhere;background:var(--surface-raised)}
+.learning-arcade .pixel-character-grid button .pixel-actor{width:48px;max-width:100%;height:auto}
+.learning-arcade .pixel-character-grid button[aria-pressed=true]{background:var(--sage);outline:2px solid var(--accent);outline-offset:-4px}
+.learning-arcade .pixel-motion-toggle{display:flex;align-items:center;gap:.5rem;min-height:44px;margin-top:.4rem}
+.learning-arcade [data-playing=false] .pixel-radio-art i{animation:none}
+.learning-arcade[data-motion=off] :is(.pixel-weather i,.pixel-actor-body,.pixel-drift,.pixel-sparkles,.pixel-radio-art i){animation:none!important}
+.learning-arcade[data-motion=off] .pixel-weather{display:none}
+@media(prefers-reduced-motion:reduce){.learning-arcade :is(.pixel-weather i,.pixel-actor-body,.pixel-drift,.pixel-sparkles,.pixel-radio-art i){animation:none!important}.learning-arcade .pixel-weather{display:none}}
+@media(max-width:600px){.learning-arcade .pixel-hero-scene .retro-hero-art{min-height:0;max-height:165px}.learning-arcade .pixel-character-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Library thumbnails are static until hovered/focused; keep full-size scene motion. */
+.learning-arcade .pixel-story-frame:has(.pixel-scene-layer) .pixel-weather i{animation-play-state:running}
+
+/* Learning RPG feedback: bounded, decorative, pointer-transparent and reduced-motion safe. */
+.learning-arcade .pixel-fx-settings{display:flex;gap:.5rem;align-items:center;min-height:44px;margin:0 0 .5rem;color:var(--text-muted);font-size:.85rem}
+.learning-arcade .pixel-fx-layer{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+.learning-arcade .pixel-fx-burst{position:absolute;width:0;height:0;pointer-events:none}
+.learning-arcade .pixel-fx-ring{position:absolute;width:24px;height:24px;left:-12px;top:-12px;border:3px solid var(--fx-color);box-shadow:0 0 8px var(--fx-accent);border-radius:4px;animation:fx-ring .46s ease-out both}
+.learning-arcade .pixel-fx-dot{position:absolute;left:-3px;top:-3px;width:6px;height:6px;background:var(--fx-color);box-shadow:2px 2px var(--fx-accent);animation:fx-particle .56s cubic-bezier(.12,.65,.35,1) both}
+.learning-arcade .pixel-fx-dot:nth-child(3n){width:4px;height:4px;background:var(--fx-accent)}
+.learning-arcade .pixel-fx-label{position:absolute;bottom:12px;left:0;transform:translateX(-50%);white-space:nowrap;background:#30243e;color:#fff1d8;border:2px solid var(--fx-color);padding:.25rem .5rem;font-size:.75rem;font-weight:800;box-shadow:2px 2px #191528;animation:fx-label .8s ease-out both}
+.learning-arcade .pixel-fx-burst[data-kind=listen] .pixel-fx-ring,.learning-arcade .pixel-fx-burst[data-kind=speak] .pixel-fx-ring{border-radius:50%;animation-duration:.65s}
+.learning-arcade .pixel-fx-burst[data-kind=book] .pixel-fx-dot{width:9px;height:6px;box-shadow:inset 2px 0 #fff1d8,2px 2px #966953}
+.learning-arcade .pixel-fx-burst[data-kind=complete] .pixel-fx-dot,.learning-arcade .pixel-fx-burst[data-kind=success] .pixel-fx-dot{animation-duration:.75s}
+@keyframes fx-ring{0%{transform:scale(.5);opacity:.95}100%{transform:scale(3.5);opacity:0}}
+@keyframes fx-particle{0%{transform:translate(0,0) scale(.8);opacity:1}75%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(90deg) scale(.4);opacity:0}}
+@keyframes fx-label{0%{transform:translate(-50%,8px);opacity:0}20%,65%{opacity:1}100%{transform:translate(-50%,-28px);opacity:0}}
+.learning-arcade .pixel-wave{display:flex;justify-content:center;align-items:center;gap:4px;min-height:38px;background:var(--surface-raised);border:1px solid var(--border);border-radius:5px;padding:.35rem;overflow:hidden}
+.learning-arcade .pixel-wave i{height:8px;width:5px;background:#6ab4d1;opacity:.65;transform-origin:center}
+.learning-arcade .pixel-wave i:nth-child(3n){height:18px}
+.learning-arcade .pixel-wave[data-active=true] i{animation:pixel-wave .85s steps(5,end) infinite alternate;opacity:1}
+.learning-arcade .pixel-wave[data-active=true] i:nth-child(3n){animation-delay:-.35s}
+.learning-arcade .pixel-wave[data-active=true] i:nth-child(2n){animation-delay:-.6s}
+.learning-arcade .pixel-wave[data-mode=speak] i{background:#b79be3}
+@keyframes pixel-wave{from{transform:scaleY(.6)}to{transform:scaleY(2.1)}}
+.learning-arcade[data-motion=off] .pixel-wave i{animation:none!important}
+.learning-arcade[data-motion=off] .pixel-fx-layer{display:none}
+@media(prefers-reduced-motion:reduce){.learning-arcade .pixel-fx-layer{display:none}.learning-arcade .pixel-wave i{animation:none!important}}
+
+/* Character skills: role-specific silhouettes and optional companion cursor. */
+.learning-arcade .pixel-fx-burst[data-skill=shield] .pixel-fx-ring{border-radius:4px 4px 45% 45%;border-width:4px}
+.learning-arcade .pixel-fx-burst[data-skill=slash] .pixel-fx-ring{width:52px;height:12px;left:-26px;top:-6px;border-width:0 0 4px;transform:rotate(-28deg);animation:pixel-slash .55s ease-out both}
+.learning-arcade .pixel-fx-burst[data-skill=rune] .pixel-fx-ring{border-style:dashed;border-radius:50%;outline:2px dotted var(--fx-accent);outline-offset:5px}
+.learning-arcade .pixel-fx-burst[data-skill=seal] .pixel-fx-ring{border:5px double var(--fx-color);border-radius:2px;outline:1px solid var(--fx-accent)}
+.learning-arcade .pixel-fx-burst[data-skill=leaf] .pixel-fx-dot{width:8px;height:5px;border-radius:5px 0;box-shadow:2px 1px #658d63}
+.learning-arcade .pixel-fx-burst[data-travel=true] .pixel-fx-ring{width:48px;height:48px;left:-24px;top:-24px;animation-duration:.72s}
+.learning-arcade .pixel-fx-burst[data-travel=true] .pixel-fx-label{font-size:.9rem}
+.learning-arcade .pixel-fx-burst[data-kind=listen]:not([data-travel=true]) .pixel-fx-ring,.learning-arcade .pixel-fx-burst[data-kind=speak]:not([data-travel=true]) .pixel-fx-ring{border:2px solid var(--fx-color);border-radius:50%;outline:none;width:24px;height:24px;left:-12px;top:-12px;animation:fx-ring .65s ease-out both}
+@keyframes pixel-slash{0%{transform:rotate(-35deg) scaleX(.15);opacity:1}65%{transform:rotate(-35deg) scaleX(2.5);opacity:1}100%{transform:rotate(-35deg) scaleX(3.2);opacity:0}}
+.learning-arcade .pixel-cursor-settings{display:flex;gap:.5rem;align-items:center;min-height:44px;color:var(--text-muted);font-size:.85rem}
+.learning-arcade .pixel-character-cursor{display:none;position:fixed;left:0;top:0;width:34px;height:39px;pointer-events:none;z-index:110;will-change:transform;filter:drop-shadow(1px 2px 1px #30243e55)}
+.learning-arcade .pixel-character-cursor[data-visible=true]{display:block}
+.learning-arcade .pixel-character-cursor[data-cast=true] .pixel-actor{animation:pixel-cursor-cast .32s steps(4,end) both}
+@keyframes pixel-cursor-cast{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-7px) rotate(-12deg) scale(1.12)}100%{transform:translateY(0) rotate(0)}}
+.learning-arcade[data-motion=off] .pixel-character-cursor{display:none!important}
+@media(prefers-reduced-motion:reduce),(hover:none),(pointer:coarse){.learning-arcade .pixel-character-cursor,.learning-arcade .pixel-cursor-settings{display:none!important}}
+
+/* Focus mode preserves all learning content and native controls. */
+.learning-arcade .study-mode-picker{display:flex;flex-wrap:wrap;gap:.4rem;margin:.65rem 0}
+.learning-arcade .study-mode-picker button{flex:1;min-height:44px;border:1px solid var(--border);background:var(--surface-raised);color:var(--text);padding:.5rem;font-weight:700;border-radius:5px}
+.learning-arcade .study-mode-picker button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-3px;background:var(--sage)}
+.learning-arcade[data-study-mode=focus]{background:var(--surface);box-shadow:none;border-color:var(--border)}
+.learning-arcade[data-study-mode=focus] :is(.retro-nav a,.ll-entry,.ll-guide,.ll-panel,.retro-book-entry,.learning-start,.ll-card){box-shadow:none;border-color:var(--border);background:var(--surface-raised)}
+.learning-arcade[data-study-mode=focus] .pixel-scene-layer{display:none}
+.learning-arcade[data-study-mode=focus] .pixel-wave{display:none}
+.learning-arcade[data-study-mode=focus] .retro-nav a:active{transform:none}
+.learning-arcade :is(.study-trial,.study-strategies){border:1px solid var(--border);background:var(--surface-raised);padding:.75rem 1rem;border-radius:6px;margin-bottom:1rem}
+.learning-arcade :is(.study-trial,.study-strategies)>summary{cursor:pointer;min-height:44px;padding:.5rem 0;font-weight:700}
+.learning-arcade .study-strategy-grid,.learning-arcade .study-trial-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.6rem 0}
+.learning-arcade .study-strategy-grid .button{display:grid;text-align:left;justify-items:start;white-space:normal;gap:.2rem;padding:.7rem}
+.learning-arcade .study-strategy-grid span{font-weight:400;font-size:.85rem}
+.learning-arcade .study-trial-entry{display:grid;gap:.7rem;margin:.8rem 0}
+.learning-arcade .study-trial-entry label{display:block}
+.learning-arcade .study-trial-entry :is(input[type=number],select,textarea){display:block;width:100%;min-height:44px;background:var(--surface);color:var(--text);padding:.4rem;border:1px solid var(--border)}
+.learning-arcade .study-trial-results section{padding:.6rem;border:1px solid var(--border);min-width:0}
+.learning-arcade .study-trial-results p{font-size:.85rem;margin:.3rem 0}
+@media(max-width:600px){.learning-arcade .study-strategy-grid,.learning-arcade .study-trial-results{grid-template-columns:1fr}}

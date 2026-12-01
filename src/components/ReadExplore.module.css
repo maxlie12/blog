@@ -82,3 +82,10 @@
 :global(.learning-arcade[data-retro="8"]) .lessonCard,
 :global(.learning-arcade[data-retro="8"]) .lessonIcon,
 :global(.learning-arcade[data-retro="8"]) .scene {border-radius:0}
+
+:global(.learning-arcade) .lessonIcon {overflow:hidden;width:100%;height:auto;aspect-ratio:16/9;min-height:3.5rem}
+:global(.learning-arcade) .lessonCard {grid-template-columns:minmax(5.5rem,9rem) minmax(0,1fr)}
+:global(.learning-arcade) .gallery .lessonCard {grid-template-columns:minmax(0,1fr)}
+:global(.learning-arcade) .gallery .lessonIcon {height:auto;aspect-ratio:16/9}
+:global(.learning-arcade) .scene {overflow:hidden;aspect-ratio:16/9;min-height:0}
+@media(max-width:480px){:global(.learning-arcade) .lessonCard{grid-template-columns: minmax(4.5rem,5.5rem) minmax(0,1fr);gap:.65rem}:global(.learning-arcade) .gallery .lessonCard{grid-template-columns:minmax(0,1fr)}}

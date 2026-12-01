@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { emitLearningFx } from "@/lib/learningFx";
 import { PronounceButton } from "@/components/PronounceButton";
 import { dateInLearningTimezone, getLocalCompletionSummary, recordLocalCompletion } from "@/lib/localLearningProgress";
 import {
@@ -71,6 +72,7 @@ export function LabLesson({ lesson, levelName, next }: { lesson: Lesson; levelNa
     setDoneOn(result.completedOn);
     setMessage(result.newlyCompleted ? "Đã lưu Done cho hôm nay. Điểm bài vẫn lưu riêng ở Phòng nghe." : "Bài này đã Done trước đó; điểm mới vẫn được lưu.");
     window.dispatchEvent(new Event(LAB_CHANGED));
+    if(result.newlyCompleted)emitLearningFx("complete");
   }
 
   const total = labTotal(parts);
@@ -96,7 +98,7 @@ export function LabLesson({ lesson, levelName, next }: { lesson: Lesson; levelNa
             const state = part && parts[part] !== null ? `xong ${percent(parts[part])}` : null;
             return (
               <li key={name}>
-                <button type="button" aria-current={step === index ? "step" : undefined} onClick={() => go(index)}>
+                <button type="button" data-fx={["word","listen","book","write","speak","submit"][index]} aria-current={step === index ? "step" : undefined} onClick={() => go(index)}>
                   <span className="ll-steps__n">{index + 1}</span> {name}
                   {state && <small>{state}</small>}
                 </button>
@@ -163,7 +165,7 @@ export function LabLesson({ lesson, levelName, next }: { lesson: Lesson; levelNa
             <textarea id="ll-essay" className="ll-input" rows={4} value={essay} onChange={(event) => setEssay(event.target.value)} />
             <p className="ll-note" aria-live="polite">{check.sentences} câu · từ vựng đã dùng: {check.used.length ? check.used.join(", ") : "chưa có"}</p>
             <div className="ll-actions">
-              <button type="button" className="button button--ghost" disabled={!essay.trim()} onClick={() => setRubricOpen(true)}>
+              <button type="button" className="button button--ghost" disabled={!essay.trim()} data-fx="write" onClick={() => setRubricOpen(true)}>
                 Xem rubric &amp; gợi ý sửa
               </button>
             </div>
@@ -195,7 +197,7 @@ export function LabLesson({ lesson, levelName, next }: { lesson: Lesson; levelNa
             </fieldset>
             <div className="ll-actions" aria-live="polite">
               <button type="button" className="button button--primary" disabled={!dictDone}
-                onClick={() => score("write", writeScore(dictScore, essay.trim() ? checked.filter(Boolean).length : null))}>
+                data-fx="submit" onClick={() => score("write", writeScore(dictScore, essay.trim() ? checked.filter(Boolean).length : null))}>
                 Lưu điểm phần viết
               </button>
               <small>{dictDone ? `Chính tả ${percent(dictScore)}${essay.trim() ? ` · tự kiểm tra ${checked.filter(Boolean).length}/${WRITING_CHECKLIST.length}` : " · chưa viết phần B (không bắt buộc)"}.` : "Kiểm tra đủ các câu chính tả trước."}
@@ -241,7 +243,7 @@ export function LabLesson({ lesson, levelName, next }: { lesson: Lesson; levelNa
             </div>
             <div className="ll-actions" aria-live="polite">
               {doneOn ? <p className="ll-score"><strong>Đã Done</strong> ngày {doneOn}.</p> : (
-                <button type="button" className="button button--primary" disabled={!complete} onClick={markDone}>Lưu &amp; Done</button>
+                <button type="button" className="button button--primary" disabled={!complete} data-fx="result" onClick={markDone}>Lưu &amp; Done</button>
               )}
               {!complete && !doneOn && <small>Làm đủ 4 phần (Nghe, Đọc, Viết, Nói) để Done.</small>}
               {message && <p>{message}</p>}

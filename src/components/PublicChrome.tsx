@@ -18,7 +18,7 @@ export function PublicChrome({ children }: { children: ReactNode }) {
   return (
     <>
       <SiteHeader />
-      {!pathname?.startsWith("/learning/world") && !pathname?.startsWith("/learning/village") && <StudyMusic key={pathname} />}
+      {!pathname?.startsWith("/learning") && <StudyMusic key={pathname} />}
       <main className="site-main">{children}</main>
       <SiteFooter />
     </>

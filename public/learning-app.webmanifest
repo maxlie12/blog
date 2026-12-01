@@ -1,0 +1,26 @@
+{
+  "id": "/learning",
+  "name": "Max Learning · Pixel Edition",
+  "short_name": "Max Learning",
+  "description": "Học tiếng Anh và tiếng Trung qua bài nghe và truyện song ngữ.",
+  "lang": "vi",
+  "start_url": "/learning",
+  "scope": "/learning",
+  "display": "standalone",
+  "background_color": "#30243e",
+  "theme_color": "#30243e",
+  "icons": [
+    {
+      "src": "/learning/app-icon/192",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/learning/app-icon/512",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { PixelWave } from "@/components/PixelWave";
+import { emitLearningFx, scoreFx } from "@/lib/learningFx";
 import { SpeakingRecorder } from "@/components/SpeakingRecorder";
 import {
   ACCENTS, ACCENT_CHANGED, accentVoices, hasAccentVoice, onlyBasicVoices, pickVoices, qualityLabel, readAccent, readVoiceName,
@@ -76,6 +78,7 @@ function useVoices(): SpeechSynthesisVoice[] {
 
 /** Đọc lần lượt từng câu; mỗi người nói một giọng cùng accent (hoặc một độ cao giọng nếu máy chỉ có một giọng). */
 export function speakLines(lines: LabLine[], rate: number, handlers: { onLine?: (index: number) => void; onEnd?: () => void } = {}) {
+  document.dispatchEvent(new Event("study-voice-start"));
   const synth = window.speechSynthesis;
   synth.cancel();
   const accent = readAccent();
@@ -176,6 +179,7 @@ export function LabPlayer({ lesson, rate, onRate }: { lesson: LabLesson; rate: n
   const [line, setLine] = useState<number | null>(null);
   const [plays, setPlays] = useState(0);
   const [failed, setFailed] = useState(false);
+  const [audioPlaying,setAudioPlaying]=useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   useEffect(() => stopSpeech, []);
   useEffect(() => { if (audioRef.current) audioRef.current.playbackRate = rate; }, [rate]);
@@ -183,8 +187,9 @@ export function LabPlayer({ lesson, rate, onRate }: { lesson: LabLesson; rate: n
   if (lesson.audioUrl) {
     return (
       <div className="ll-player">
+        <PixelWave active={audioPlaying}/>
         <audio ref={audioRef} controls preload="none" src={lesson.audioUrl} aria-label={`Audio bài ${lesson.title}`}
-          onPlay={(event) => { event.currentTarget.playbackRate = rate; setPlays((n) => n + 1); }} onError={() => setFailed(true)} />
+          onPlay={(event) => { event.currentTarget.playbackRate = rate; setPlays((n) => n + 1); setAudioPlaying(true); }} onPause={()=>setAudioPlaying(false)} onEnded={()=>setAudioPlaying(false)} onError={() => {setFailed(true);setAudioPlaying(false);}} />
         <RatePicker rate={rate} onRate={onRate} />
         <p className="ll-note" aria-live="polite">
           {failed ? <>Không tải được audio từ VOA. </> : plays ? `Đã nghe ${plays} lần · ` : "Giọng thật của VOA (Anh-Mỹ, không đổi được) · "}
@@ -198,6 +203,7 @@ export function LabPlayer({ lesson, rate, onRate }: { lesson: LabLesson; rate: n
   const playing = line !== null;
   return (
     <div className="ll-player">
+      <PixelWave active={playing}/>
       <div className="ll-player__row">
         {playing ? (
           <button type="button" className="button button--primary" onClick={() => { stopSpeech(); setLine(null); }}>Dừng</button>
@@ -257,11 +263,11 @@ export function QuizBlock({ id, items, previous, onScore }: { id: string; items:
         {revealed ? (
           <>
             <p className="ll-score"><strong>{right}/{items.length} câu đúng</strong> — đã lưu điểm phần này.</p>
-            <button type="button" className="button button--ghost" onClick={() => { setPicked(items.map(() => null)); setRevealed(false); }}>Làm lại</button>
+            <button type="button" className="button button--ghost" data-fx="retry" onClick={() => { setPicked(items.map(() => null)); setRevealed(false); }}>Làm lại</button>
           </>
         ) : (
           <>
-            <button type="button" className="button button--primary" disabled={answered < items.length} onClick={() => { setRevealed(true); onScore(right / items.length); }}>
+            <button type="button" className="button button--primary" data-fx="result" disabled={answered < items.length} onClick={(event) => { const value=right/items.length; setRevealed(true); onScore(value); emitLearningFx(scoreFx(value),event.currentTarget); }}>
               Chấm điểm
             </button>
             <small>{answered < items.length ? `Đã chọn ${answered}/${items.length} câu.` : "Đã chọn đủ."}{previous !== null && ` Lần trước: ${percent(previous)}.`}</small>
@@ -288,9 +294,9 @@ export function DictationLine({ n, line, rate, onScore }: { n: number; line: Lab
       <label htmlFor={inputId}>Gõ lại câu {n} bạn nghe được</label>
       <input id={inputId} className="ll-input" value={typed} autoComplete="off" autoCapitalize="off" spellCheck={false}
         onChange={(event) => { setTyped(event.target.value); setResult(null); }}
-        onKeyDown={(event) => { if (event.key === "Enter" && typed.trim()) { const r = compareDictation(line.t, typed); setResult(r); onScore(r.score); } }} />
+        onKeyDown={(event) => { if (event.key === "Enter" && typed.trim()) { const r = compareDictation(line.t, typed); setResult(r); onScore(r.score); emitLearningFx(scoreFx(r.score)); } }} />
       <div className="ll-actions">
-        <button type="button" className="button button--primary" disabled={!typed.trim()} onClick={() => { const r = compareDictation(line.t, typed); setResult(r); onScore(r.score); }}>Kiểm tra</button>
+        <button type="button" className="button button--primary" data-fx="result" disabled={!typed.trim()} onClick={() => { const r = compareDictation(line.t, typed); setResult(r); onScore(r.score); emitLearningFx(scoreFx(r.score)); }}>Kiểm tra</button>
       </div>
       {result && (
         <div className="ll-dict__result" aria-live="polite">
