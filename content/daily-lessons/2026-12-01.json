@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-01",
+  "title": "Tiếng Trung — chọn trà làm quà",
+  "kind": "practice",
+  "note": "Bài tự soạn. Làm 5 phút, không cần học bù. Chưa có dữ liệu đánh giá trình độ; giữ mức sơ cấp.",
+  "lessons": [
+    {
+      "id": "daily-2026-12-01-zh-speaking",
+      "language": "zh",
+      "skill": "speaking",
+      "title": "Hỏi giá và chọn trà",
+      "level": "Beginner",
+      "instructions": "Đọc mẫu thành tiếng một lần, che mẫu và đóng vai khách mua trà. Nói 3–4 câu, không cần học thuộc toàn bộ.",
+      "material": null,
+      "exercises": "你好，我想买茶。Nǐ hǎo, wǒ xiǎng mǎi chá. — Xin chào, tôi muốn mua trà.\n这个多少钱？Zhège duōshao qián? — Cái này bao nhiêu tiền?\n可以试喝吗？Kěyǐ shìhē ma? — Có thể uống thử không?\n我想买一盒送给朋友。Wǒ xiǎng mǎi yì hé sòng gěi péngyou. — Tôi muốn mua một hộp tặng bạn.\nĐổi người nhận quà và hỏi thêm một câu.",
+      "completionCriteria": "Nói 3–4 câu, nộp transcript và ghi một chỗ còn khó. Bấm Done sau khi luyện lại."
+    },
+    {
+      "id": "daily-2026-12-01-zh-reading",
+      "language": "zh",
+      "skill": "reading",
+      "title": "Tùy chọn 5 phút — đọc hội thoại ở cửa hàng",
+      "level": "Beginner",
+      "instructions": "Đọc tiếng Trung trước, sau đó xem pinyin. Trả lời bằng câu ngắn hoặc tiếng Việt.",
+      "material": null,
+      "exercises": "客人：我想买茶送给妈妈。\n店员：你妈妈喜欢喝绿茶吗？\n客人：喜欢。这盒多少钱？\n店员：八十块。\nKèrén: Wǒ xiǎng mǎi chá sòng gěi māma.\nDiànyuán: Nǐ māma xǐhuan hē lǜchá ma?\nKèrén: Xǐhuan. Zhè hé duōshao qián?\nDiànyuán: Bāshí kuài.\n1. Khách mua cho ai?\n2. Người nhận thích trà gì?\n3. Hộp trà giá bao nhiêu (giá giả định trong bài)?",
+      "completionCriteria": "Trả lời 3 câu hỏi và tự viết một câu dùng 送给."
+    }
+  ]
+}
