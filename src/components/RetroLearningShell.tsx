@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LearningInstall } from "./LearningInstall";
+import { PixelCharacterCursor } from "./PixelCharacterCursor";
 import { PixelLearningFx } from "./PixelLearningFx";
 import { PixelSoundscape } from "./PixelSoundscape";
 import { PixelActor, PixelWeather, PIXEL_ROLES, ROLE_NAMES, type PixelRole } from "./PixelActors";
@@ -33,7 +34,7 @@ export function RetroLearningShell({children}:{children:ReactNode}) {
  function choose(next:"8"|"16"){setMode(next);try{localStorage.setItem("max-learning-retro",next);}catch{}}
  if(pathname?.startsWith("/learning/world")||pathname?.startsWith("/learning/village"))return <>{children}</>;
  const home=pathname==="/learning";
- return <div className="learning-arcade" data-retro={mode} data-motion={motion?"on":"off"}>
+ return <div className="learning-arcade" data-role={role} data-retro={mode} data-motion={motion?"on":"off"}>
   <header className="retro-top"><Link href="/learning" className="retro-brand"><RetroIcon name="book"/> MAX LEARNING</Link>
     <div className="retro-mode" role="group" aria-label="Phong cách pixel"><button type="button" aria-pressed={mode==="8"} onClick={()=>choose("8")}>8-BIT</button><button type="button" aria-pressed={mode==="16"} onClick={()=>choose("16")}>16-BIT</button></div>
   </header>
@@ -56,7 +57,8 @@ export function RetroLearningShell({children}:{children:ReactNode}) {
   </svg><PixelWeather/><div className="pixel-hero-companion"><PixelActor role={role}/></div></div></section>}
   <nav className="retro-nav" aria-label="Điều hướng Max Learning">{NAV.map(item=><Link key={item.href} href={item.href} aria-current={item.href==="/learning"?home?"page":undefined:!item.href.includes("#")&&pathname?.startsWith(item.href)?"page":undefined}><RetroIcon name={item.glyph}/>{item.label}</Link>)}</nav>
   <PixelSoundscape/>
-  <PixelLearningFx/>
+  <PixelLearningFx pathname={pathname??"/learning"}/>
+  <PixelCharacterCursor role={role}/>
   {home&&<><details className="pixel-character-menu"><summary>Nhân vật đồng hành · {ROLE_NAMES[role]}</summary><div className="pixel-character-grid">{PIXEL_ROLES.map(id=><button key={id} type="button" aria-pressed={role===id} onClick={()=>{setRole(id);try{localStorage.setItem("max-learning-role",id);}catch{}}}><PixelActor role={id}/>{ROLE_NAMES[id]}</button>)}</div><label className="pixel-motion-toggle"><input type="checkbox" checked={motion} onChange={e=>{const next=e.target.checked;setMotion(next);try{localStorage.setItem("max-learning-motion",next?"on":"off");}catch{}}}/> Hiệu ứng chuyển động</label></details><LearningInstall/></>}
   {children}
  </div>;
