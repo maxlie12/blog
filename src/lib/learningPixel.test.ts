@@ -15,10 +15,11 @@ test("learning manifest uses scoped standalone start and supported icons",()=>{
  assert.ok(read("src/app/learning/layout.tsx").includes("/learning/app-icon/180"));
 });
 test("offline worker only handles same-origin learning navigation and never caches personal content",async()=>{
- const handlers:Record<string,(event:any)=>void>={};
+ type MockEvent={request:{url:string;method:string;mode:string};respondWith:(p:Promise<Response>)=>void};
+ const handlers:Record<string,(event:MockEvent)=>void>={};
  const origin="https://example.test";
  let requests=0;
- const ctx={self:{location:{origin},addEventListener:(name:string,fn:(event:any)=>void)=>{handlers[name]=fn;}},URL,Response,fetch:async()=>{requests++;throw new Error("offline");}};
+ const ctx={self:{location:{origin},addEventListener:(name:string,fn:(event:MockEvent)=>void)=>{handlers[name]=fn;}},URL,Response,fetch:async()=>{requests++;throw new Error("offline");}};
  runInNewContext(read("public/max-learning-sw.js"),ctx);
  let reply:Promise<Response>|undefined;
  const send=(url:string,method="GET",mode="navigate")=>{
