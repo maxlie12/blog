@@ -102,11 +102,11 @@ export function SpeakingRecorder({ language, onTranscript, hint }: { language: s
     <div className="attempt-form__recorder">
       <div className="attempt-form__recorder-controls">
         {recording ? (
-          <button type="button" className="button button--ghost button--sm" onClick={stopRecording}>
+          <button type="button" className="button button--ghost button--sm" data-fx="submit" onClick={stopRecording}>
             Dừng ghi âm
           </button>
         ) : (
-          <button type="button" className="button button--ghost button--sm" onClick={startRecording}>
+          <button type="button" className="button button--ghost button--sm" data-fx="speak" onClick={startRecording}>
             {audioUrl ? "Ghi âm lại" : "Ghi âm"}
           </button>
         )}
