@@ -54,7 +54,7 @@ export function RetroLearningShell({children}:{children:ReactNode}) {
     <g className="pixel-sparkles" fill="#fff0c9"><path d="M8 11h4v4H8zM50 9h3v3h-3zM143 18h3v3h-3zM12 32h2v2h-2z"/></g>
   </svg><PixelWeather/><div className="pixel-hero-companion"><PixelActor role={role}/></div></div></section>}
   <nav className="retro-nav" aria-label="Điều hướng Max Learning">{NAV.map(item=><Link key={item.href} href={item.href} aria-current={item.href==="/learning"?home?"page":undefined:!item.href.includes("#")&&pathname?.startsWith(item.href)?"page":undefined}><RetroIcon name={item.glyph}/>{item.label}</Link>)}</nav>
-  <PixelSoundscape key={pathname}/>
+  <PixelSoundscape/>
   {home&&<><details className="pixel-character-menu"><summary>Nhân vật đồng hành · {ROLE_NAMES[role]}</summary><div className="pixel-character-grid">{PIXEL_ROLES.map(id=><button key={id} type="button" aria-pressed={role===id} onClick={()=>{setRole(id);try{localStorage.setItem("max-learning-role",id);}catch{}}}><PixelActor role={id}/>{ROLE_NAMES[id]}</button>)}</div><label className="pixel-motion-toggle"><input type="checkbox" checked={motion} onChange={e=>{const next=e.target.checked;setMotion(next);try{localStorage.setItem("max-learning-motion",next?"on":"off");}catch{}}}/> Hiệu ứng chuyển động</label></details><LearningInstall/></>}
   {children}
  </div>;
