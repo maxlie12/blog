@@ -14,12 +14,12 @@ export function StudyModeTrial({mode,onMode}:{mode:StudyMode;onMode:(mode:StudyM
  function save(next:StudyTrial){try{writeProfileStorage(TRIAL_KEY,JSON.stringify(next),learner.id);setTrial(next);setMessage("Đã lưu trên thiết bị này.");return true;}catch{setMessage("Không lưu được. Kiểm tra bộ nhớ trình duyệt.");return false;}}
  if(!ready)return null;
  const day=trial?dayOffset(trial.start,today):-1;
- return <details className="study-trial"><summary>Thử nghiệm 14 ngày · học tốt hơn hay chỉ vui hơn?</summary>
+ return <details className="study-trial"><summary>Thử nghiệm học 14 ngày (tùy chọn)</summary>
  <p>So sánh cùng nội dung học, xen kẽ hai chế độ. Dữ liệu ở máy, theo hồ sơ, không gửi đi đâu. Không tự tính điểm trình độ.</p>
  {!trial?<button type="button" className="button button--primary" onClick={()=>{const start=dateInLearningTimezone();setToday(start);if(save({version:1,start,days:[]}))onMode(trialMode(0));}}>Bắt đầu thử nghiệm</button>:<>
- <p>Bắt đầu: {trial.start} · {day>=14?"Đã hết 14 ngày":day<0?"Ngày thiết bị không hợp lệ":`Ngày ${day+1}/14 · đề xuất ${trialMode(day)==="focus"?"Focus":"Immersive"}`}</p>
+ <p>Bắt đầu: {trial.start} · {day>=14?"Đã hết 14 ngày":day<0?"Ngày thiết bị không hợp lệ":`Ngày ${day+1}/14 · đề xuất ${trialMode(day)==="focus"?"Focus":"Cozy Pixel"}`}</p>
  {day>=0&&day<14&&<><button type="button" className="button button--ghost" onClick={()=>onMode(trialMode(day))}>Dùng chế độ hôm nay</button><TrialEntry key={learner.id+today} trial={trial} today={today} mode={mode} onSave={entry=>save(upsertTrialDay(trial,entry))}/></>}
- <div className="study-trial-results">{summarizeTrial(trial,today).map(r=><section key={r.mode}><h4>{r.mode==="focus"?"Focus":"Immersive"}</h4><p>{r.days} ngày ghi nhận · {r.minutes} phút tự báo cáo · {r.completed} lượt Done/ôn đã ghi</p><p>Dễ tập trung: {r.ease===null?"—":r.ease.toFixed(1)+"/5"}</p><p>Nhớ sau 7 ngày: {r.recallCount?r.recallCorrect+"/"+r.recallCount*5+" từ (tự chấm)":"Chưa đủ dữ liệu"}</p></section>)}</div>
+ <div className="study-trial-results">{summarizeTrial(trial,today).map(r=><section key={r.mode}><h4>{r.mode==="focus"?"Focus":"Cozy Pixel"}</h4><p>{r.days} ngày ghi nhận · {r.minutes} phút tự báo cáo · {r.completed} lượt Done/ôn đã ghi</p><p>Dễ tập trung: {r.ease===null?"—":r.ease.toFixed(1)+"/5"}</p><p>Nhớ sau 7 ngày: {r.recallCount?r.recallCorrect+"/"+r.recallCount*5+" từ (tự chấm)":"Chưa đủ dữ liệu"}</p></section>)}</div>
  <small>Không tính ngày đổi chế độ vào so sánh; ngày bỏ qua không được coi là 0. Chỉ ôn sau đúng 7 ngày, với 5 từ ghi ở ngày đầu. Nội dung, giờ học và sự tự chấm có thể gây sai lệch.</small>
  </>}
  <p role="status">{message}</p></details>;
