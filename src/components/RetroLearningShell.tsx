@@ -1,11 +1,16 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LearningInstall } from "./LearningInstall";
 import { useEffect, useState, type ReactNode } from "react";
 
 const PIXELS = {"home":["00011000","00122100","01222210","12222221","01111110","01233210","01233210","01111110"],"listen":["00111100","01122110","11000011","11000011","13000031","13000031","13000031","01000010"],"book":["00011000","11111111","12211221","12211221","12211221","12211221","11111111","00011000"],"speak":["00011000","00122100","00122100","10122101","10111101","01111110","00011000","00111100"],"review":["00111100","01122210","11122221","12223221","12232221","12322221","01222210","00111100"]} as const;
 type Glyph = keyof typeof PIXELS;
+// Pixelarticons by Gerrit Halfmann (MIT); license in public/licenses/pixelarticons.txt.
+const OPEN_ICONS: Partial<Record<Glyph,string[]>> = {"home":["M4 20h16v2H4zm16-10h2v10h-2zM2 10h2v10H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h4v2h-4zm4 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zM8 14h2v6H8zm2-2h4v2h-4zm4 2h2v6h-2z"],"listen":["M14 13h7v2h-7zm2 6h3v2h-3z","M14 13h2v8h-2zm5-6h2v12h-2zM3 13h7v2H3zm2 6h3v2H5z","M3 7h2v12H3zm5 6h2v8H8zM7 3h10v2H7zM5 5h2v2H5zm12 0h2v2h-2z"],"book":["M2 3h9v2H2zM0 19h11v2H0zM13 3h9v2h-9zm0 16h11v2H13zM11 5h2v18h-2zM0 5h2v14H0zm22 0h2v14h-2zm-7 2h5v2h-5zm0 4h5v2h-5zm0 4h2v2h-2z"],"speak":["M10 2h4v2h-4zM8 4h2v10H8zm2 10h4v2h-4zm4-10h2v10h-2zM4 10h2v6H4zm2 6h2v2H6zm2 2h8v2H8zm8-2h2v2h-2zm2-6h2v6h-2zm-7 10h2v2h-2z"],"review":["M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM7 11h2v6H7zm4-4h2v10h-2zm4 6h2v4h-2z"]};
 export function RetroIcon({name}: {name:Glyph}) {
+  const paths = OPEN_ICONS[name];
+  if(paths) return <svg className="retro-icon" viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true" fill="currentColor">{paths.map(d=><path key={d} d={d}/>)}</svg>;
   const colors = ["transparent","#392b45","#eeb964","#fff2d8"];
   return <svg className="retro-icon" viewBox="0 0 8 8" shapeRendering="crispEdges" aria-hidden="true">{PIXELS[name].flatMap((row,y)=>Array.from(row,(cell,x)=>cell==="0"?null:<rect key={x+":"+y} x={x} y={y} width="1" height="1" fill={colors[Number(cell)]}/>))}</svg>;
 }
@@ -44,6 +49,7 @@ export function RetroLearningShell({children}:{children:ReactNode}) {
     <path fill="#fff0c9" d="M8 11h4v4H8zM50 9h3v3h-3zM143 18h3v3h-3zM12 32h2v2h-2z"/>
   </svg></section>}
   <nav className="retro-nav" aria-label="Điều hướng Max Learning">{NAV.map(item=><Link key={item.href} href={item.href} aria-current={item.href==="/learning"?home?"page":undefined:!item.href.includes("#")&&pathname?.startsWith(item.href)?"page":undefined}><RetroIcon name={item.glyph}/>{item.label}</Link>)}</nav>
+  {home&&<LearningInstall/>}
   {children}
  </div>;
 }
