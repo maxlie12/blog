@@ -1,4 +1,5 @@
 import type { ExploreTopic } from "@/lib/exploreLibrary";
+import { PixelSceneCompanion } from "./PixelActors";
 
 /** Original pixel landscapes. Fixed palette, no network images or emoji rendering. */
 type Scene = "tea"|"mountain"|"letter"|"library"|"workshop"|"civic"|"reflection";
@@ -6,7 +7,7 @@ const scenes: Record<ExploreTopic,Scene> = {"Đời sống":"tea","Du lịch":"m
 export function PixelStoryArt({topic,id}:{topic:ExploreTopic;id:string}) {
  const scene:Scene=id==="mountain-letter-v1"?"letter":scenes[topic];
  const outdoors=scene==="mountain"||scene==="letter"||scene==="reflection";
- return <svg className="pixel-story-art" viewBox="0 0 128 72" shapeRendering="crispEdges" aria-hidden="true">
+ return <div className="pixel-story-frame"><svg className="pixel-story-art" viewBox="0 0 128 72" shapeRendering="crispEdges" aria-hidden="true">
  <rect width="128" height="72" fill={outdoors?"#796eae":"#55405e"}/>
  {outdoors?<g>
  <path fill="#c88da6" d="M0 14h128v17H0z"/><path fill="#ffc6a1" d="M0 31h128v15H0z"/>
@@ -25,5 +26,5 @@ export function PixelStoryArt({topic,id}:{topic:ExploreTopic;id:string}) {
  <path fill="#c68c69" d="M58 29h62v4H58zM0 48h128v24H0z"/><path fill="#a66e59" d="M0 54h128v3H0zM0 67h128v3H0z"/>
  {scene==="tea"?<g><path fill="#6a4a50" d="M30 44h61v5H30zM34 49h5v18h-5zM83 49h5v18h-5z"/><path fill="#537e67" d="M49 27h20v4h5v13H45V31h4zM74 32h9v4h-9zM42 30h5v8h-5z"/><path fill="#e7d9b8" d="M52 24h14v4H52zM81 38h9v7h-9z"/><path fill="#f9edca" d="M83 25h2v5h-2zM86 20h2v5h-2z"/></g>:scene==="workshop"?<g><path fill="#49374c" d="M23 37h83v7H23zM28 44h6v24h-6zM96 44h6v24h-6z"/><path fill="#33283f" d="M40 12h46v27H40z"/><rect x="44" y="16" width="38" height="18" fill="#6e9d9b"/><path fill="#f5d58a" d="M47 28h5v-7h5v4h6v-8h4v12h5v-7h6v9H47z"/><path fill="#c8c0b8" d="M62 39h4v4h-4zM49 43h30v3H49z"/><path fill="#dcba77" d="M88 30h14v8H88z"/><rect x="91" y="32" width="3" height="3" fill="#af5d5c"/></g>:scene==="civic"?<g><path fill="#e5cbaa" d="M30 43h68v5H30zM39 24h8v19h-8zM58 24h8v19h-8zM78 24h8v19h-8zM27 19h74v5H27zM42 12h44v7H42z"/><path fill="#a48774" d="M23 48h82v4H23zM33 52h62v4H33z"/></g>:<g><path fill="#584257" d="M22 42h84v5H22zM29 47h6v20h-6zM94 47h6v20h-6z"/><path fill="#443247" d="M40 28h22v4h6v-4h22v19H40z"/><path fill="#fff0c9" d="M42 30h20v4h4v11H42zM70 34h2v-4h16v15H70z"/><path fill="#bb9271" d="M46 36h14v1H46zM74 36h10v1H74zM46 40h14v1H46zM74 40h10v1H74z"/><path fill="#edc677" d="M16 24h11v4H16zM19 28h5v14h-5z"/></g>}
  </g>}
- </svg>;
+ </svg><PixelSceneCompanion topic={topic}/></div>;
 }
