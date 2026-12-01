@@ -27,7 +27,7 @@ export function createPixelAudio(){
   music.gain.setTargetAtTime(0,ctx.currentTime,.025);
  }
  function start(id:PixelTrackId){
-  stop();const t=PIXEL_TRACKS.find(t=>t.id===id)??PIXEL_TRACKS[0];playing=true;step=0;next=ctx.currentTime+.05;music.gain.setTargetAtTime(volume*volume,ctx.currentTime,.04);
+  stop();for(const voice of voices){try{voice.stop();}catch{/* ended */}}const t=PIXEL_TRACKS.find(t=>t.id===id)??PIXEL_TRACKS[0];playing=true;step=0;next=ctx.currentTime+.05;music.gain.setTargetAtTime(volume*volume,ctx.currentTime,.04);
   const tick=()=>{if(!playing||ctx.state!=="running")return;if(next<ctx.currentTime)next=ctx.currentTime+.04;const beat=60/t.bpm;while(next<ctx.currentTime+.12){const bar=Math.floor(step/8)%t.chords.length,pos=step%8,ch=t.chords[bar];if(pos===0){ch.forEach((m,i)=>note(m,next+i*.045,beat*3.6,.11,"triangle",music));note(ch[0]-12,next,beat*1.8,.16,"sine",music);}if(pos%2===0)note(t.melody[(Math.floor(step/2))%t.melody.length],next,beat*.68,t.wave==="square"?.045:.09,t.wave,music);if(pos===4)note(ch[0],next,beat*1.4,.09,"triangle",music);step++;next+=beat/2;}};
   tick();timer=window.setInterval(tick,40);
  }
