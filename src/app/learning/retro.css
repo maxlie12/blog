@@ -146,3 +146,29 @@
 @media(max-width:600px){.learning-arcade .pixel-hero-scene .retro-hero-art{min-height:0;max-height:165px}.learning-arcade .pixel-character-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Library thumbnails are static until hovered/focused; keep full-size scene motion. */
 .learning-arcade .pixel-story-frame:has(.pixel-scene-layer) .pixel-weather i{animation-play-state:running}
+
+/* Learning RPG feedback: bounded, decorative, pointer-transparent and reduced-motion safe. */
+.learning-arcade .pixel-fx-settings{display:flex;gap:.5rem;align-items:center;min-height:44px;margin:0 0 .5rem;color:var(--text-muted);font-size:.85rem}
+.learning-arcade .pixel-fx-layer{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+.learning-arcade .pixel-fx-burst{position:absolute;width:0;height:0;pointer-events:none}
+.learning-arcade .pixel-fx-ring{position:absolute;width:24px;height:24px;left:-12px;top:-12px;border:3px solid var(--fx-color);box-shadow:0 0 8px var(--fx-accent);border-radius:4px;animation:fx-ring .46s ease-out both}
+.learning-arcade .pixel-fx-dot{position:absolute;left:-3px;top:-3px;width:6px;height:6px;background:var(--fx-color);box-shadow:2px 2px var(--fx-accent);animation:fx-particle .56s cubic-bezier(.12,.65,.35,1) both}
+.learning-arcade .pixel-fx-dot:nth-child(3n){width:4px;height:4px;background:var(--fx-accent)}
+.learning-arcade .pixel-fx-label{position:absolute;bottom:12px;left:0;transform:translateX(-50%);white-space:nowrap;background:#30243e;color:#fff1d8;border:2px solid var(--fx-color);padding:.25rem .5rem;font-size:.75rem;font-weight:800;box-shadow:2px 2px #191528;animation:fx-label .8s ease-out both}
+.learning-arcade .pixel-fx-burst[data-kind=listen] .pixel-fx-ring,.learning-arcade .pixel-fx-burst[data-kind=speak] .pixel-fx-ring{border-radius:50%;animation-duration:.65s}
+.learning-arcade .pixel-fx-burst[data-kind=book] .pixel-fx-dot{width:9px;height:6px;box-shadow:inset 2px 0 #fff1d8,2px 2px #966953}
+.learning-arcade .pixel-fx-burst[data-kind=complete] .pixel-fx-dot,.learning-arcade .pixel-fx-burst[data-kind=success] .pixel-fx-dot{animation-duration:.75s}
+@keyframes fx-ring{0%{transform:scale(.5);opacity:.95}100%{transform:scale(3.5);opacity:0}}
+@keyframes fx-particle{0%{transform:translate(0,0) scale(.8);opacity:1}75%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(90deg) scale(.4);opacity:0}}
+@keyframes fx-label{0%{transform:translate(-50%,8px);opacity:0}20%,65%{opacity:1}100%{transform:translate(-50%,-28px);opacity:0}}
+.learning-arcade .pixel-wave{display:flex;justify-content:center;align-items:center;gap:4px;min-height:38px;background:var(--surface-raised);border:1px solid var(--border);border-radius:5px;padding:.35rem;overflow:hidden}
+.learning-arcade .pixel-wave i{height:8px;width:5px;background:#6ab4d1;opacity:.65;transform-origin:center}
+.learning-arcade .pixel-wave i:nth-child(3n){height:18px}
+.learning-arcade .pixel-wave[data-active=true] i{animation:pixel-wave .85s steps(5,end) infinite alternate;opacity:1}
+.learning-arcade .pixel-wave[data-active=true] i:nth-child(3n){animation-delay:-.35s}
+.learning-arcade .pixel-wave[data-active=true] i:nth-child(2n){animation-delay:-.6s}
+.learning-arcade .pixel-wave[data-mode=speak] i{background:#b79be3}
+@keyframes pixel-wave{from{transform:scaleY(.6)}to{transform:scaleY(2.1)}}
+.learning-arcade[data-motion=off] .pixel-wave i{animation:none!important}
+.learning-arcade[data-motion=off] .pixel-fx-layer{display:none}
+@media(prefers-reduced-motion:reduce){.learning-arcade .pixel-fx-layer{display:none}.learning-arcade .pixel-wave i{animation:none!important}}
