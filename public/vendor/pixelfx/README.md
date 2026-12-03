@@ -1,0 +1,2 @@
+# PixelFX feedback
+Vendored PixelFX 0.3.1 core and Collect burst, pinned to https://github.com/patch-gg/pixelfx/tree/5294518ce7c72e48b6100a744596e0acf57f2826. MIT LICENSE and NOTICE retained, no gallery fonts, no external service. One effect with four palettes. Adapter renders one bounded canvas, respects reduced motion and app toggles. Tests: node --test renderer.test.mjs. Preview/mobile/failure-path QA required before production.

@@ -22,15 +22,17 @@ export function PixelLearningFx({pathname}:{pathname:string}){
  useEffect(()=>{
   const layer=host.current;if(!layer)return;
   const root=layer.closest<HTMLElement>(".learning-arcade");if(!root)return;
+  if(!document.getElementById("max-learning-pixelfx-module")){const script=document.createElement("script");script.id="max-learning-pixelfx-module";script.type="module";script.src="/vendor/pixelfx/feedback.js";script.addEventListener("error",()=>script.remove(),{once:true});document.head.append(script);}
   let last=0;
   const pending=new Set<number>();
-  const clean=()=>{for(const id of pending)window.clearTimeout(id);pending.clear();layer.replaceChildren();};
+  const clean=()=>{document.dispatchEvent(new Event("max-pixelfx-stop"));for(const id of pending)window.clearTimeout(id);pending.clear();layer.replaceChildren();};
   const burst=(kind:FxKind,anchor:HTMLElement|null,x?:number,y?:number,travel=false)=>{
    if(!enabled||root.getAttribute("data-motion")==="off"||window.matchMedia("(prefers-reduced-motion: reduce)").matches||document.hidden)return;
    if(!anchor?.isConnected)anchor=null;
    const now=performance.now();if(now-last<70&&kind==="tap")return;last=now;
    const rect=anchor?.getBoundingClientRect();
    const cx=x??(rect?rect.left+rect.width/2:innerWidth/2),cy=y??(rect?rect.top+rect.height/2:innerHeight/2);
+   if(!travel&&(kind==="complete"||kind==="success"||kind==="word")){const accepted=!document.dispatchEvent(new CustomEvent("max-pixelfx-play",{cancelable:true,detail:{kind,x:cx,y:cy}}));if(accepted)return;}
    const theme=FX_THEME[kind];
    const skill=getCharacterSkill(root.dataset.role,kind,travel);
    const calm=kind==="listen"||kind==="speak"||kind==="retry";

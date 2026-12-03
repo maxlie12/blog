@@ -1,0 +1,5 @@
+# VISUAL-PIXELFX-001 — contextual feedback
+
+Status: active / HOLD release. Baseline 6327d858ea520470b51f660581160915952308c3. User requested PixelFX in Max Learning. Scope: src/components/PixelLearningFx.tsx (reuse existing click/result events and CSS fallback), public/vendor/pixelfx/** (MIT engine, adapter, renderer test), eslint.config.mjs (only upstream source excluded), package.json (test invocation), this brief. No data, auth, scoring, lessons, audio, other routes or storage changes. Existing word, success and complete events reused, not new learning claims. No other effects replaced.
+
+Acceptance: one bounded decorative canvas when the existing events fire; no animation when reduced motion, existing toggle or Focus mode is off; no pointer interception; existing feedback remains authoritative and CSS fallback works if module is unavailable. Test 320/390px, keyboard, successful results, focus, reduced motion and repeat interactions. Actual runtime CI and preview/browser checks pending. Revert PR to roll back.

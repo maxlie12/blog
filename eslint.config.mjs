@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Upstream MIT source kept verbatim; our adapter and tests remain linted.
+    "public/vendor/pixelfx/src/**",
   ]),
 ]);
 
