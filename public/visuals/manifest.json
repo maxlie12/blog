@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "project": "Max Learning",
+  "kind": "original-svg-concepts",
+  "assets": [
+    {
+      "id": "L01",
+      "file": "l01-home.svg",
+      "title": "Learning academy",
+      "description": "Minh họa học viện RPG, không phải trò chơi."
+    },
+    {
+      "id": "L02",
+      "file": "l02-listening.svg",
+      "title": "Listening room",
+      "description": "Không gian nghe và sóng âm."
+    },
+    {
+      "id": "L03",
+      "file": "l03-library.svg",
+      "title": "Reading library",
+      "description": "Thư viện đọc truyện và khám phá từ."
+    },
+    {
+      "id": "L04",
+      "file": "l04-speaking.svg",
+      "title": "Speaking room",
+      "description": "Hội thoại thực hành, không chấm điểm phát âm."
+    },
+    {
+      "id": "L05",
+      "file": "l05-vocabulary.svg",
+      "title": "Vocabulary discovery",
+      "description": "Hiệu ứng rune minh họa lúc khám phá từ."
+    },
+    {
+      "id": "L06",
+      "file": "l06-lesson-complete.svg",
+      "title": "Lesson complete",
+      "description": "Hoàn thành bài không đồng nghĩa đạt trình độ."
+    },
+    {
+      "id": "L07",
+      "file": "l07-progress.svg",
+      "title": "Progress & review",
+      "description": "Minh họa lịch ôn, không tạo điểm giả."
+    },
+    {
+      "id": "L08",
+      "file": "l08-characters.svg",
+      "title": "Five companions",
+      "description": "Samurai, Knight, Witch, King, Farmer."
+    }
+  ]
+}
