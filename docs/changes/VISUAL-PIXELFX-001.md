@@ -1,0 +1,8 @@
+# VISUAL-PIXELFX-001 — contextual feedback
+
+Status: active / HOLD release. Baseline 6327d858ea520470b51f660581160915952308c3. User requested PixelFX in Max Learning. Scope: src/components/PixelLearningFx.tsx (reuse existing click/result events and CSS fallback), public/vendor/pixelfx/** (MIT engine, adapter, renderer test), eslint.config.mjs (only upstream source excluded), package.json (test invocation), this brief. No data, auth, scoring, lessons, audio, other routes or storage changes. Existing word, success and complete events reused, not new learning claims. No other effects replaced.
+
+Acceptance: one bounded decorative canvas when the existing events fire; no animation when reduced motion, existing toggle or Focus mode is off; no pointer interception; existing feedback remains authoritative and CSS fallback works if module is unavailable. Test 320/390px, keyboard, successful results, focus, reduced motion and repeat interactions. Actual runtime CI and preview/browser checks pending. Revert PR to roll back.
+
+## v2 — expanded effects
+Scope unchanged, added demo and effect registry under public/vendor/pixelfx/. Actual distinct upstream modules: Quest complete, Healing bloom, Mana burst, Feather burst, Ripples, Collect burst, Achievement and Exclamation (last two available in demo and Max Note). Existing complete/success/word/book/speak/write/review/listen events use mapped effects; generic and travel retain role-specific CSS feedback. No score or reward storage. Demo is a separate same-origin page with no learner data. Prior PR CI passed, new SHA CI and real-device QA pending. Verify focus/motion, actual result events, keyboard, no overflow and all eight demo buttons.
