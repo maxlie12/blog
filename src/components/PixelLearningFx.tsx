@@ -32,7 +32,7 @@ export function PixelLearningFx({pathname}:{pathname:string}){
    const now=performance.now();if(now-last<70&&kind==="tap")return;last=now;
    const rect=anchor?.getBoundingClientRect();
    const cx=x??(rect?rect.left+rect.width/2:innerWidth/2),cy=y??(rect?rect.top+rect.height/2:innerHeight/2);
-   if(!travel&&(kind==="complete"||kind==="success"||kind==="word")){const accepted=!document.dispatchEvent(new CustomEvent("max-pixelfx-play",{cancelable:true,detail:{kind,x:cx,y:cy}}));if(accepted)return;}
+   if(!travel&&(["complete","success","word","book","speak","write","review","listen"] as readonly string[]).includes(kind)){const accepted=!document.dispatchEvent(new CustomEvent("max-pixelfx-play",{cancelable:true,detail:{kind,x:cx,y:cy}}));if(accepted)return;}
    const theme=FX_THEME[kind];
    const skill=getCharacterSkill(root.dataset.role,kind,travel);
    const calm=kind==="listen"||kind==="speak"||kind==="retry";
@@ -59,5 +59,5 @@ export function PixelLearningFx({pathname}:{pathname:string}){
   return()=>{root.removeEventListener("click",activate,true);document.removeEventListener("pixel-learning-fx",result);document.removeEventListener("pixel-route-skill",travel);clean();};
  },[enabled]);
  useEffect(()=>{if(priorPath.current===pathname)return;priorPath.current=pathname;const timer=window.setTimeout(()=>document.dispatchEvent(new CustomEvent("pixel-route-skill",{detail:pathname})),100);return()=>window.clearTimeout(timer);},[pathname]);
- return <><label className="pixel-fx-settings"><input type="checkbox" checked={enabled} onChange={e=>{const next=e.target.checked;setEnabled(next);try{localStorage.setItem("pixel-high-fx",next?"on":"off");}catch{}}}/> Hiệu ứng tương tác RPG</label><div ref={host} className="pixel-fx-layer" aria-hidden="true"/></>;
+ return <><label className="pixel-fx-settings"><input type="checkbox" checked={enabled} onChange={e=>{const next=e.target.checked;setEnabled(next);try{localStorage.setItem("pixel-high-fx",next?"on":"off");}catch{}}}/> Hiệu ứng tương tác RPG</label><a className="pixel-fx-settings" href="/vendor/pixelfx/demo.html" target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",minHeight:44}}>Thử 8 hiệu ứng PixelFX ↗</a><div ref={host} className="pixel-fx-layer" aria-hidden="true"/></>;
 }
