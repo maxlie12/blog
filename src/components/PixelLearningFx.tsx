@@ -1,7 +1,13 @@
 "use client";
 import { useEffect,useRef,useState } from "react";
+import Script from "next/script";
 import { getCharacterSkill,routeSkill } from "@/lib/characterSkills";
 import { FX_THEME,isFxKind,type FxKind } from "@/lib/learningFx";
+
+const catalogGroups: Partial<Record<FxKind, string>> = {
+ listen:"calm", book:"discovery", word:"discovery", review:"focus",
+ write:"focus", success:"reward", complete:"reward",
+};
 
 function getKind(el:HTMLElement):FxKind{
  const explicit=el.dataset.fx;
@@ -31,6 +37,10 @@ export function PixelLearningFx({pathname}:{pathname:string}){
    const now=performance.now();if(now-last<70&&kind==="tap")return;last=now;
    const rect=anchor?.getBoundingClientRect();
    const cx=x??(rect?rect.left+rect.width/2:innerWidth/2),cy=y??(rect?rect.top+rect.height/2:innerHeight/2);
+   const catalogGroup=travel?"travel":catalogGroups[kind];
+   if(catalogGroup&&!document.dispatchEvent(new CustomEvent("max-pixelfx-catalog",{
+    cancelable:true,detail:{group:catalogGroup,x:cx,y:cy},
+   })))return;
    const theme=FX_THEME[kind];
    const skill=getCharacterSkill(root.dataset.role,kind,travel);
    const calm=kind==="listen"||kind==="speak"||kind==="retry";
@@ -54,8 +64,8 @@ export function PixelLearningFx({pathname}:{pathname:string}){
   document.addEventListener("pixel-route-skill",travel);
   const result=(e:Event)=>{const detail=(e as CustomEvent<{kind:unknown;anchor?:HTMLElement}>).detail;if(!isFxKind(detail?.kind))return;burst(detail.kind,detail.anchor??(document.activeElement instanceof HTMLElement?document.activeElement:null));document.dispatchEvent(new CustomEvent("pixel-fx-sound",{detail:detail.kind}));};
   root.addEventListener("click",activate,true);document.addEventListener("pixel-learning-fx",result);
-  return()=>{root.removeEventListener("click",activate,true);document.removeEventListener("pixel-learning-fx",result);document.removeEventListener("pixel-route-skill",travel);clean();};
+  return()=>{root.removeEventListener("click",activate,true);document.removeEventListener("pixel-learning-fx",result);document.removeEventListener("pixel-route-skill",travel);document.dispatchEvent(new Event("max-pixelfx-stop"));clean();};
  },[enabled]);
  useEffect(()=>{if(priorPath.current===pathname)return;priorPath.current=pathname;const timer=window.setTimeout(()=>document.dispatchEvent(new CustomEvent("pixel-route-skill",{detail:pathname})),100);return()=>window.clearTimeout(timer);},[pathname]);
- return <><label className="pixel-fx-settings"><input type="checkbox" checked={enabled} onChange={e=>{const next=e.target.checked;setEnabled(next);try{localStorage.setItem("pixel-high-fx",next?"on":"off");}catch{}}}/> Hiệu ứng tương tác RPG</label><div ref={host} className="pixel-fx-layer" aria-hidden="true"/></>;
+ return <><Script type="module" src="/pixelfx/feedback.js" strategy="afterInteractive"/><label className="pixel-fx-settings"><input type="checkbox" checked={enabled} onChange={e=>{const next=e.target.checked;setEnabled(next);try{localStorage.setItem("pixel-high-fx",next?"on":"off");}catch{}}}/> Hiệu ứng tương tác RPG</label><a className="pixel-fx-settings" href="/pixelfx/demo.html" target="_blank" rel="noopener" style={{minHeight:44,display:"inline-flex",alignItems:"center"}}>Thử hiệu ứng PixelFX ↗</a><div ref={host} className="pixel-fx-layer" aria-hidden="true"/></>;
 }
