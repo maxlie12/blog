@@ -238,11 +238,33 @@ async function studyBriefFlow(browser, engine) {
     console.log('PASS '+engine+' 320px: ChatGPT brief carries previous plan; pasted plan persists after reload');
   } finally { await context.close(); }
 }
+async function catCursorFlow(browser) {
+  const context=await browser.newContext({viewport:{width:1280,height:800}});
+  try{
+    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+    assert.equal((await page.goto(base+'/learning'))?.status(),200);
+    const cat=page.locator('canvas.max-cat-cursor'),setting=page.locator('.pixel-cursor-settings select');
+    await cat.waitFor({state:'attached'});await page.locator('.retro-brand').hover();await cat.waitFor({state:'visible'});
+    assert.equal(await cat.evaluate(e=>getComputedStyle(e).pointerEvents),'none');
+    await page.waitForFunction(()=>document.querySelector('.max-cat-cursor')?.dataset.state==='sit');
+    await setting.selectOption('role');await cat.waitFor({state:'detached'});
+    await page.locator('.retro-brand').hover();
+    await page.locator('.pixel-character-cursor').waitFor({state:'visible'});
+    await setting.selectOption('off');await page.reload();
+    await page.waitForFunction(()=>document.querySelector('.pixel-cursor-settings select')?.value==='off');
+    assert.equal(await cat.count(),0);
+    await setting.selectOption('cat');await cat.waitFor({state:'attached'});await page.locator('.retro-brand').hover();await cat.waitFor({state:'visible'});
+    await page.getByRole('button',{name:'Focus · tập trung'}).click();await cat.waitFor({state:'detached'});
+    assert.deepEqual(errors,[]);
+    console.log('PASS desktop cat: animation, RPG fallback, saved choice and Focus suppression');
+  }finally{await context.close();}
+}
 try {
   await waitForServer();
   for (const [engine, launcher] of [['Chromium', chromium], ['WebKit', webkit]]) {
     browser = await launcher.launch({ headless: true });
     try {
+      if(engine==='Chromium')await catCursorFlow(browser);
       await study(browser,390,'level-en-a2-writing');
       await study(browser,320,'level-zh-beginner-writing');
       await assessmentEvidence(browser, engine);
